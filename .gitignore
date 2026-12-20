@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.vercel/
+.local/
+.recordings/
+test-results/
+playwright-report/
+*.log
+supabase/.temp/
+public/video/*.mp4
+*.tsbuildinfo
