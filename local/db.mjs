@@ -24,6 +24,15 @@ export async function open(path) {
       );
     });
   }
+  if (
+    !(await db.query("select to_regclass('public.staff_key') as p")).rows[0].p
+  ) {
+    await db.transaction((t) =>
+      t.exec(
+        readFileSync("supabase/migrations/003_shared_staff_key.sql", "utf8"),
+      ),
+    );
+  }
   const rpc = (id, action, payload = {}) =>
     db.transaction(async (t) => {
       await t.query("select set_config('app.uid',$1,true)", [id]);

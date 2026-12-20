@@ -9,7 +9,7 @@ Aplikasi warga RT 01–07 untuk edukasi, pelaporan, pemantauan dan tindak lanjut
 Pilih Daftar Akun dan tentukan Warga atau Petugas. Isi nama, kategori atau jabatan, RT dan ID dengan 3–32 huruf Latin, angka, garis bawah atau tanda hubung. Buat sandi 10–72 karakter dan ulangi. ID dinormalisasi menjadi huruf kecil. Setelah pendaftaran, masuk menggunakan ID dan sandi. Ubah sandi di Profil.
 
 - Warga bisa memilih kategori remaja, warga umum, kader kesehatan atau tenaga kesehatan. Kategori ini tidak memberikan hak petugas.
-- Petugas resmi harus memakai ID, jabatan, RT, dan kunci satu kali yang cocok. Kunci tidak memerlukan persetujuan setelah pengguna mendaftar.
+- Petugas memakai kunci bersama dari pengelola untuk memilih jabatan dan RT saat mendaftar. ID dan sandi tetap milik masing-masing.
 - Warga memilih Lapor, mengisi lokasi, kategori dan kronologi, lalu memantau Riwayat. Petugas membuka lonceng, memverifikasi laporan dan menambahkan catatan untuk menyelesaikan laporan.
 - Jangan menyebut identitas dalam narasi laporan. Label anonim menyembunyikan identitas dari warga lain dan admin umum. Pengurus RT dan kader yang ditugaskan di RT kejadian serta Puskesmas dapat membukanya dengan pencatatan audit.
 
@@ -19,15 +19,15 @@ Gunakan Node 24. Jalankan npm ci dan npm run dev, lalu buka http://127.0.0.1:417
 
 ## Konfigurasi Supabase dan Vercel
 
-1. Gunakan proyek Supabase baru. Jalankan migrasi 001_core.sql dan 002_registration.sql di supabase/migrations secara berurutan. Periksa publikasi supabase_realtime untuk tabel updates. Jangan impor akun atau data latihan terdahulu.
-2. Aktifkan autentikasi sandi dan nonaktifkan pendaftaran Auth publik langsung. Pendaftaran mandiri aplikasi melewati POST /api/signup. Fungsi server memeriksa input dan membuat pengguna Auth dengan alamat internal berbasis ID. Alamat ini tidak digunakan untuk email. Pembuatan profil, penugasan, dan konsumsi kunci berada dalam satu transaksi register_profile yang hanya dapat dipanggil service_role. Jika koneksi putus di antara pembuatan Auth dan profil, periksa akun tanpa profil secara privat sebelum mencoba ulang.
+1. Gunakan proyek Supabase baru. Jalankan migrasi 001_core.sql , 002_registration.sql dan 003_shared_staff_key.sql di supabase/migrations secara berurutan. Periksa publikasi supabase_realtime untuk tabel updates. Jangan impor akun atau data latihan terdahulu.
+2. Aktifkan autentikasi sandi dan nonaktifkan pendaftaran Auth publik langsung. Pendaftaran mandiri aplikasi melewati POST /api/signup. Fungsi server memeriksa input dan membuat pengguna Auth dengan alamat internal berbasis ID. Alamat ini tidak digunakan untuk email. Pembuatan profil, penugasan, dan validasi kunci berada dalam satu transaksi register_profile yang hanya dapat dipanggil service_role. Jika koneksi putus di antara pembuatan Auth dan profil, periksa akun tanpa profil secara privat sebelum mencoba ulang.
 3. Isi .env.local dan pengaturan Production di Vercel sesuai .env.example. VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY adalah URL proyek dan kunci publik. SUPABASE_SERVICE_ROLE_KEY hanya untuk fungsi server dan pemilik sistem. Jangan menaruh kunci privat pada variabel berawalan VITE_. VITE_VIDEO_URL opsional untuk bucket publik khusus video. Secara default gunakan /video.
 4. Jalankan npm run build dan deploy Vite beserta fungsi api melalui Vercel. Tanpa konfigurasi Supabase, build publik menampilkan pemberitahuan layanan belum tersedia. Jangan menetapkan VITE_LOCAL pada proyek publik.
 5. Uji alur akun dan privasi pada proyek pengujian terpisah sebelum rilis. Terapkan pembatasan laju permintaan /api/signup di Vercel dan verifikasi domain, kuota, serta kebijakan privasi sebelum memasukkan data warga.
 
 ## Panduan khusus pemilik sistem
 
-Dari terminal privat, jalankan npm run owner -- invite ID JABATAN RT. Ganti ID dengan ID yang belum digunakan, JABATAN dengan Admin, RT, Kader, atau Puskesmas dan RT dengan angka 1–7. Hanya hash kunci yang masuk database. Bagikan kunci hasil perintah secara pribadi kepada orang yang ditunjuk. Nomor RT menjadi syarat pendaftaran untuk setiap petugas. Hanya RT dan Kader yang dibatasi wilayahnya saat mengelola laporan.
+Jalankan npm run owner -- shared di terminal privat untuk membuat atau mengganti satu kunci bagi seluruh petugas. Ikuti konfigurasi lokal di bawah bila memakai PGlite. Database hanya menyimpan hash. Pemegang kode dapat mendaftar pada jabatan mana pun termasuk Puskesmas yang bisa melihat identitas anonim se-RW. Bagikan hanya kepada petugas resmi. Rotasi kode tidak mencabut akun yang sudah aktif.
 
 Untuk pemulihan, verifikasi identitas secara langsung. Jalankan npm run owner -- recover ID dan berikan sandi baru secara privat. Minta pengguna menggantinya segera di Profil. Hindari merekam keluaran terminal. Perintah owner menggunakan Supabase secara default. Untuk basis data pengembangan saja, hentikan server lokal dan jalankan di PowerShell terpisah dengan $env:KTR_LOCAL_OWNER='1'. 
 

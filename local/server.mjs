@@ -1,4 +1,4 @@
-import { invite, signup, login, password } from "./auth.mjs";
+import { setStaffKey, signup, login, password } from "./auth.mjs";
 import { open } from "./db.mjs";
 import { createServer } from "node:http";
 import { existsSync, createReadStream, statSync, mkdirSync } from "node:fs";
@@ -10,8 +10,7 @@ if (!process.env.SKIP_BUILD) await build();
 const { db, rpc } = await open(
   process.env.TEST_DB ? "memory://" : ".local/mandiri",
 );
-if (process.env.TEST_DB)
-  await invite(db, "koordinator", "Admin", 1, process.env.TEST_INVITE);
+if (process.env.TEST_DB) await setStaffKey(db, process.env.TEST_INVITE);
 const sessions = new Map(),
   streams = new Set(),
   root = resolve("dist");

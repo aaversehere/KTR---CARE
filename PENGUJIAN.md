@@ -21,7 +21,7 @@ Build, dua tes Vitest, empat skenario Edge dan pemeriksaan formulir tanpa databa
 
 ## Pemeriksaan lokal
 
-- Penolakan login sebelum registrasi, ID ganda, kunci salah atau sudah digunakan, pencocokan RT, serta penolakan klaim ID petugas oleh warga.
+- Penolakan login sebelum registrasi, ID ganda, kunci salah atau kosong, penggunaan satu kunci lintas jabatan dan RT, serta rotasi kunci.
 - Hak akses laporan pribadi, ringkasan aman dan penolakan pembukaan identitas oleh admin umum. Kader dan pengurus RT setempat serta Puskesmas memiliki akses yang tercatat di audit.
 - Respons pendaftaran server, penghapusan akun Auth jika transaksi profil ditolak dan validasi sebelum panggilan layanan.
 - Pendaftaran mandiri warga dan petugas, dashboard awal kosong, pelaporan anonim, lonceng, verifikasi dan penyelesaian laporan, catatan, keluar lalu masuk kembali.
@@ -35,7 +35,7 @@ Build, dua tes Vitest, empat skenario Edge dan pemeriksaan formulir tanpa databa
 ## Sebelum produksi
 
 1. Pasang migrasi pada proyek Supabase pengujian dan periksa peran database, penonaktifan pendaftaran Auth langsung serta ketersediaan fungsi Vercel.
-2. Buat undangan acak dan daftarkan dua pengguna pada perangkat fisik berbeda. Pastikan kunci terpakai dan ID ganda ditolak. Uji pemulihan melalui pengelola dan penggantian sandi.
+2. Buat kunci bersama dan daftarkan dua pengguna pada perangkat fisik berbeda. Pastikan kunci dapat dipakai ulang dengan ID berbeda dan ID ganda ditolak. Uji pemulihan melalui pengelola dan penggantian sandi.
 3. Laporkan kasus fiktif dari RT 01. Catat latensi lonceng petugas, cek grafik dan ikuti status hingga selesai. Periksa data setelah login ulang dan saat koneksi pulih.
 4. Ulangi secara anonim pada RT 03. Uji API tiap peran dan audit akses. Periksa izin notifikasi browser dan audio.
 5. Uji video dan teks pada Chrome Android dan Safari iOS. Hanya setelah verifikasi lintas perangkat dan persetujuan penggunaan layanan, gabungkan ke main dan periksa deployment Vercel.

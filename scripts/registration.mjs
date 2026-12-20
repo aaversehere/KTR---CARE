@@ -21,7 +21,7 @@ export function validate(p) {
     role
       ? !["Admin", "Kader", "Puskesmas", "RT"].includes(role) ||
         typeof activation !== "string" ||
-        activation.length < 16
+        activation.trim().length < 16
       : ![
           "Remaja",
           "Warga umum",
@@ -36,6 +36,6 @@ export function validate(p) {
     category_name: role ? "Petugas" : category,
     region: rt,
     requested: role || null,
-    proof: role ? digest(activation) : null,
+    proof: role ? digest(activation.trim()) : null,
   };
 }

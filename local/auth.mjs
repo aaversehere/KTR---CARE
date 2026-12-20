@@ -1,9 +1,10 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { validate, digest } from "../scripts/registration.mjs";
-export async function invite(db, login, role, rt, key) {
+export async function setStaffKey(db, key) {
+  if (!key || key.length < 16) throw Error("Kunci tidak valid");
   await db.query(
-    "insert into activation_keys(login,role,rt,digest) values($1,$2,$3,$4)",
-    [login, role, rt, digest(key)],
+    "insert into staff_key(id,digest) values(true,$1) on conflict(id) do update set digest=excluded.digest",
+    [digest(key)],
   );
 }
 export async function password(db, id, secret) {

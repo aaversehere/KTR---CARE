@@ -1,5 +1,5 @@
 import { accounts } from "./fixtures.mjs";
-import { signup, invite, login } from "../local/auth.mjs";
+import { signup, setStaffKey, login } from "../local/auth.mjs";
 import { test, expect } from "vitest";
 import { open } from "../local/db.mjs";
 test("Hak akses, privasi anonim, notifikasi dan progres", async () => {
@@ -8,6 +8,7 @@ test("Hak akses, privasi anonim, notifikasi dan progres", async () => {
     const password = crypto.randomUUID();
     const activation = crypto.randomUUID();
     await expect(login(db, { login: "admin05", password })).rejects.toThrow();
+    await setStaffKey(db, activation);
     for (const [login, name, rt, category, role] of accounts) {
       const input = {
         login,
@@ -17,19 +18,37 @@ test("Hak akses, privasi anonim, notifikasi dan progres", async () => {
         role,
         password,
         confirm: password,
-        activation: activation + login,
+        activation,
       };
       if (role) {
-        await invite(db, login, role, rt, input.activation);
-        await expect(signup(db, { ...input, rt: 7 })).rejects.toThrow();
-        await expect(signup(db, { ...input, activation })).rejects.toThrow();
         await expect(
-          signup(db, { ...input, role: null, category: "Remaja" }),
+          signup(db, { ...input, activation: crypto.randomUUID() }),
+        ).rejects.toThrow();
+        await expect(
+          signup(db, { ...input, activation: "" }),
         ).rejects.toThrow();
       }
       await signup(db, input);
       await expect(signup(db, input)).rejects.toThrow();
     }
+    const replacement = crypto.randomUUID();
+    await setStaffKey(db, replacement);
+    const other = {
+      name: "Pengurus lain",
+      role: "RT",
+      login: "rt07",
+      rt: 7,
+      password,
+      confirm: password,
+      activation,
+    };
+    await expect(signup(db, other)).rejects.toThrow();
+    await signup(db, { ...other, activation: replacement });
+    await expect(
+      db.transaction((t) =>
+        t.exec("set local role authenticated; select * from staff_key"),
+      ),
+    ).rejects.toThrow();
     expect((await login(db, { login: "admin05", password })).login).toBe(
       "admin05",
     );
