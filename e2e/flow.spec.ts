@@ -13,10 +13,13 @@ test("Warga dan admin, realtime, status, grafik, persistensi", async ({
   browser,
   page,
 }) => {
-  const admin = await browser.newPage({
-    baseURL: "http://127.0.0.1:4187",
-    viewport: { width: 1380, height: 900 },
-  });
+  const admin =
+    process.env.DEMO_URL || process.env.VITE_DEMO
+      ? await page.context().newPage()
+      : await browser.newPage({
+          baseURL: "http://127.0.0.1:4187",
+          viewport: { width: 1380, height: 900 },
+        });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.waitForSelector("form");
@@ -58,6 +61,7 @@ test("MP4 dan kuis", async ({ page }) => {
   await login(page, "warga03");
   await btn(page, "Edukasi").click();
   await btn(page, "Video").click();
+  await expect(page.locator("video")).toHaveCount(4);
   for (const v of await page.locator("video").all()) {
     await v.evaluate(async (e: HTMLVideoElement) => {
       e.muted = true;
@@ -79,4 +83,30 @@ test("MP4 dan kuis", async ({ page }) => {
     await page.locator(".narrow .primary").click();
   }
   await expect(page.getByText("Nilai Anda 100/100")).toBeVisible();
+});
+test("Laporan anonim RT 03 dan akses kader", async ({ page }) => {
+  test.skip(!process.env.DEMO_URL && !process.env.VITE_DEMO);
+  const admin = await page.context().newPage();
+  const kader = await page.context().newPage();
+  await login(admin, "admin05", true);
+  await login(kader, "kader03", true);
+  await login(page, "warga03");
+  await btn(page, "Lapor").click();
+  await page.locator("[name=kind]").selectOption("4");
+  await page.locator("[name=place]").fill("Lokasi simulasi");
+  await page
+    .locator("[name=story]")
+    .fill("Tidak ada stiker di fasilitas contoh");
+  await page.locator("[name=anon]").check();
+  await btn(page, "Kirim laporan").click();
+  for (const p of [admin, kader]) {
+    await btn(p, "Notifikasi 1").click();
+    await p.getByText("Lihat detail laporan").first().click();
+    await expect(p.getByText("Pelapor · Anonim")).toBeVisible();
+  }
+  await expect(admin.getByText(/Buka identitas/)).toHaveCount(0);
+  await kader.getByText(/Buka identitas/).click();
+  await expect(kader.getByText(/Raka Pratama/)).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".row").first()).toContainText("Belum tersedia");
 });

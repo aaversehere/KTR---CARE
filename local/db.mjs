@@ -8,7 +8,7 @@ export async function open(path) {
   ) {
     await db.transaction(async (t) => {
       await t.exec(
-        "create schema auth;create role anon; create role authenticated;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$ select current_setting('app.uid')::uuid $$;",
+        "create schema auth;create role anon; create role authenticated;create role service_role;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$ select current_setting('app.uid')::uuid $$;",
       );
       await t.exec(
         readFileSync("supabase/migrations/001_core.sql", "utf8").replace(

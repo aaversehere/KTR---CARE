@@ -650,7 +650,7 @@ function Profile({ h, say, go }: Props) {
           <h3>Akun warga</h3>
           <label>
             ID pengguna
-            <input name="login" pattern="[a-z0-9_\\-]{3,32}" required />
+            <input name="login" pattern="[a-z0-9_\-]{3,32}" required />
           </label>
           <label>
             Nama warga

@@ -93,3 +93,4 @@ revoke all on function ktr(text,jsonb) from public,anon;
 grant execute on function ktr(text,jsonb) to authenticated;
 
 
+grant select, insert on profiles,staff_assignments to service_role;
