@@ -1,1 +1,40 @@
-{"name":"ktr-care","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"node local/server.mjs","build":"tsc --noEmit && vite build","preview":"vite preview","film":"node media/render.mjs","test":"vitest run","e2e":"playwright test","seed":"node scripts/seed.mjs"},"dependencies":{"@fontsource-variable/plus-jakarta-sans":"^5.3.1","@supabase/supabase-js":"^2.120.1","chart.js":"^4.6.3","lucide-react":"^1.94.0","motion":"^15.0.3","react":"^19.3.1","react-chartjs-2":"^6.0.2","react-dom":"^19.3.1"}}
+{
+  "name": "ktr-care",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node local/server.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "film": "node media/render.mjs",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "seed": "node scripts/seed.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "chart.js": "^4.6.3",
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-chartjs-2": "^6.0.2",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@napi-rs/canvas": "^1.2.1",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "ffmpeg-static": "^5.3.0",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

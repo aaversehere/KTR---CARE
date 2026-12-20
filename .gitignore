@@ -11,3 +11,4 @@ playwright-report/
 supabase/.temp/
 public/video/*.mp4
 *.tsbuildinfo
+!public/video/*.mp4
