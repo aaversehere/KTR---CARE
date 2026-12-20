@@ -1,55 +1,41 @@
 # KTR Care · RW 05
 
-Aplikasi React untuk monitoring pelanggaran dan edukasi Kawasan Tanpa Rokok di RT 01–07. Gunakan hanya data fiktif saat demonstrasi.
+**Bersama Wujudkan Lingkungan Bebas Asap Rokok**
 
-## Demonstrasi dua tab
+Aplikasi warga RT 01–07 untuk edukasi, pelaporan, pemantauan dan tindak lanjut. Setiap pengguna mendaftarkan akun pribadi. Tidak ada akun bawaan. Dashboard menghitung data laporan yang benar-benar tersimpan.
 
-Buka [demo KTR Care](https://ktr-care-rw05.vercel.app). Masuk di dua tab baru pada browser dan profil yang sama. Pilih Warga di tab pertama dan Petugas di tab kedua. Sandi simulasi untuk semua akun adalah `DemoRW05!`.
+## Memulai
 
-| ID | Akses |
-|---|---|
-| warga01 | Remaja RT 01 |
-| warga03 | Warga RT 03 |
-| admin05 | Pengelola RW tanpa akses identitas anonim |
-| rt01, rt03 | Pengurus RT yang bersangkutan |
-| kader03 | Kader resmi RT 03 |
-| puskesmas | Petugas seluruh RW |
+Pilih Daftar Akun dan tentukan Warga atau Petugas. Isi nama, kategori atau jabatan, RT dan ID dengan 3–32 huruf Latin, angka, garis bawah atau tanda hubung. Buat sandi 10–72 karakter dan ulangi. ID dinormalisasi menjadi huruf kecil. Setelah pendaftaran, masuk menggunakan ID dan sandi. Ubah sandi di Profil.
 
-Buat laporan di tab warga. Tekan lonceng di tab petugas, pilih Lihat detail laporan, lalu Verifikasi dan proses. Isi catatan saat menandai Selesai. Periksa Riwayat di tab warga.
+- Warga bisa memilih kategori remaja, warga umum, kader kesehatan atau tenaga kesehatan. Kategori ini tidak memberikan hak petugas.
+- Petugas resmi harus memakai ID, jabatan, RT, dan kunci satu kali yang cocok. Kunci tidak memerlukan persetujuan setelah pengguna mendaftar.
+- Warga memilih Lapor, mengisi lokasi, kategori dan kronologi, lalu memantau Riwayat. Petugas membuka lonceng, memverifikasi laporan dan menambahkan catatan untuk menyelesaikan laporan.
+- Jangan menyebut identitas dalam narasi laporan. Label anonim menyembunyikan identitas dari warga lain dan admin umum. Pengurus RT dan kader yang ditugaskan di RT kejadian serta Puskesmas dapat membukanya dengan pencatatan audit.
 
-Versi Vercel tanpa kredensial Supabase memakai simulasi satu browser. Data fiktif beserta identitas disimpan di localStorage dan dapat diperiksa oleh pemilik browser. Sesi per tab memakai sessionStorage. Hapus data situs untuk mengulang dari awal. Simulasi ini tidak memberikan perlindungan server dan tidak menyinkronkan perangkat.
+## Pengembangan lokal
 
-## Server pengembangan lokal
+Gunakan Node 24. Jalankan npm ci dan npm run dev, lalu buka http://127.0.0.1:4173. PGlite memakai .local/mandiri dengan skema PostgreSQL dan notifikasi SSE. Data lokal tidak diunggah ke Supabase. Gunakan profil browser terpisah untuk dua akun. Server ini khusus pengembangan di loopback. Jangan gunakan data pribadi di lingkungan pengujian.
 
-Gunakan Node.js 24 dan npm. Dari folder proyek jalankan
+## Konfigurasi Supabase dan Vercel
 
-```sh
-npm ci
-npm run dev
-```
+1. Gunakan proyek Supabase baru. Jalankan migrasi 001_core.sql dan 002_registration.sql di supabase/migrations secara berurutan. Periksa publikasi supabase_realtime untuk tabel updates. Jangan impor akun atau data latihan terdahulu.
+2. Aktifkan autentikasi sandi dan nonaktifkan pendaftaran Auth publik langsung. Pendaftaran mandiri aplikasi melewati POST /api/signup. Fungsi server memeriksa input dan membuat pengguna Auth dengan alamat internal berbasis ID. Alamat ini tidak digunakan untuk email. Pembuatan profil, penugasan, dan konsumsi kunci berada dalam satu transaksi register_profile yang hanya dapat dipanggil service_role. Jika koneksi putus di antara pembuatan Auth dan profil, periksa akun tanpa profil secara privat sebelum mencoba ulang.
+3. Isi .env.local dan pengaturan Production di Vercel sesuai .env.example. VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY adalah URL proyek dan kunci publik. SUPABASE_SERVICE_ROLE_KEY hanya untuk fungsi server dan pemilik sistem. Jangan menaruh kunci privat pada variabel berawalan VITE_. VITE_VIDEO_URL opsional untuk bucket publik khusus video. Secara default gunakan /video.
+4. Jalankan npm run build dan deploy Vite beserta fungsi api melalui Vercel. Tanpa konfigurasi Supabase, build publik menampilkan pemberitahuan layanan belum tersedia. Jangan menetapkan VITE_LOCAL pada proyek publik.
+5. Uji alur akun dan privasi pada proyek pengujian terpisah sebelum rilis. Terapkan pembatasan laju permintaan /api/signup di Vercel dan verifikasi domain, kuota, serta kebijakan privasi sebelum memasukkan data warga.
 
-Buka http://127.0.0.1:4173 melalui dua profil browser berbeda agar cookie sesi tidak bercampur. Server membangun antarmuka lalu melayani PostgreSQL lokal berbasis PGlite di .local/db dan notifikasi SSE. Jalankan ulang setelah mengedit kode. Jangan mengekspos server ini ke internet. Akun lokal tetap dan khusus simulasi. Jika ada konfigurasi Supabase di .env.local, frontend memakai Supabase.
+## Panduan khusus pemilik sistem
 
-## Aktivasi Supabase
+Dari terminal privat, jalankan npm run owner -- invite ID JABATAN RT. Ganti ID dengan ID yang belum digunakan, JABATAN dengan Admin, RT, Kader, atau Puskesmas dan RT dengan angka 1–7. Hanya hash kunci yang masuk database. Bagikan kunci hasil perintah secara pribadi kepada orang yang ditunjuk. Nomor RT menjadi syarat pendaftaran untuk setiap petugas. Hanya RT dan Kader yang dibatasi wilayahnya saat mengelola laporan.
 
-1. Siapkan proyek Supabase baru. Pada database kosong jalankan isi [migrasi](supabase/migrations/001_core.sql) sekali melalui SQL Editor. Pastikan tabel updates masuk ke publikasi supabase_realtime dan fungsi ktr dapat dipanggil melalui Data API oleh authenticated.
-2. Nonaktifkan pendaftaran publik dan gunakan autentikasi email serta sandi. ID login dipetakan ke alamat internal, tanpa mengirim email. Akun dibuat oleh server dengan admin API. Jangan gunakan pemulihan via email untuk alamat internal.
-3. Isi .env.local dan variabel Production Vercel sesuai .env.example. VITE_SUPABASE_URL berisi URL proyek dan VITE_SUPABASE_ANON_KEY berisi kunci publik. SUPABASE_SERVICE_ROLE_KEY hanya untuk server. Jangan berikan awalan VITE_ pada kunci privat. Simpan semua berkas rahasia di luar Git.
-4. Jalankan `npm run seed` satu kali untuk membuat akun percontohan dengan kata sandi acak di .local/akses.txt. Simpan berkas tersebut secara privat. Akun simulasi browser tidak disalin ke cloud. Gunakan proyek tersendiri untuk data riil.
-5. Deploy ulang setelah mengatur variabel. Saat URL Supabase tersedia, aplikasi memakai Supabase Auth, RPC dan Realtime. Hilangkan VITE_DEMO=1 dari perintah build Vercel sebelum penerapan riil. Lakukan uji dua perangkat sesuai [panduan pengujian](PENGUJIAN.md).
-6. Pada mode Supabase, admin umum membuka Profil untuk membuat akun warga dan mengatur ulang sandi warga. Hanya pemilik sistem yang mengatur penugasan petugas lewat staff_assignments. Penugasan RT dan Kader memerlukan nomor RT, Admin dan Puskesmas memakai NULL. Jangan menaikkan peran hanya berdasarkan kategori profil.
+Untuk pemulihan, verifikasi identitas secara langsung. Jalankan npm run owner -- recover ID dan berikan sandi baru secara privat. Minta pengguna menggantinya segera di Profil. Hindari merekam keluaran terminal. Perintah owner menggunakan Supabase secara default. Untuk basis data pengembangan saja, hentikan server lokal dan jalankan di PowerShell terpisah dengan $env:KTR_LOCAL_OWNER='1'. 
 
-### Privasi dan aliran data
+## Dokumen
 
-Warga melihat ringkasan laporan dan detail milik sendiri. Petugas dibatasi berdasarkan RT kejadian. Pengurus RT serta kader yang ditugaskan dan Puskesmas bisa membuka identitas anonim melalui tindakan terpisah yang dicatat. Admin umum tidak mendapat identitas anonim. Pemilik infrastruktur database tetap memiliki akses administratif. Hindari informasi pengenal dalam kronologi dan catatan.
-
-Fungsi ktr membuat laporan, menyimpan kepemilikan, riwayat, dan notifikasi secara atomik. Tabel updates mengirim sinyal tanpa detail pribadi. Aplikasi memuat ulang data sesuai hak akses serta menyinkronkan ulang setiap 10 detik dan saat kembali online. Notifikasi sistem memerlukan izin dan halaman aktif. Push browser tertutup belum tersedia.
-
-## Animasi dan rekaman
-
-Empat pratinjau MP4 memuat gerakan, teks dan musik orisinal. Lihat [naskah dan durasi](media/naskah.md). Letakkan rekaman di .recordings dengan nama 1.wav, 2.wav, 3.wav dan 4.wav. MP3 atau M4A juga didukung. Jalankan `npm run film` untuk merender ulang animasi Canvas dengan FFmpeg. Periksa suara, subtitle, dan sinkronisasi lalu perbarui label pratinjau di halaman Edukasi. Pastikan izin distribusi tersedia sebelum memublikasikan hasil bersuara. Berkas suara mentah diabaikan Git.
-
-MP4, poster dan subtitle tersedia dari public/video. Untuk CDN Supabase Storage, unggah MP4 ke bucket publik khusus video edukasi, lalu isi VITE_VIDEO_URL dengan URL dasar bucket tanpa garis miring terakhir. Jangan unggah data pelapor ke bucket publik.
+- [Hasil dan prosedur pengujian](PENGUJIAN.md)
+- [Naskah video](media/naskah.md)
+- [Proses render dan atribusi suara](media/README.md)
 
 ## Rujukan edukasi
 

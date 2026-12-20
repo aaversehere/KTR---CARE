@@ -61,6 +61,8 @@ test("Pendaftaran dan pelaporan antar sesi", async ({ page, browser }) => {
   await expect(btn(admin, "Notifikasi 1")).toBeVisible({ timeout: 5000 });
   console.log("Notifikasi", Date.now() - start);
   await expect(admin.locator(".s0 strong")).toHaveText("1");
+  await admin.waitForTimeout(1200);
+  await admin.screenshot({ path: ".local/dashboard.png" });
   await btn(admin, "Notifikasi 1").click();
   await admin.getByText("Lihat detail laporan").first().click();
   await expect(admin.getByText("Pelapor · Anonim")).toBeVisible();
