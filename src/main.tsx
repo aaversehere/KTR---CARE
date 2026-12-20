@@ -5,7 +5,6 @@ import { motion } from "motion/react";
 import { Bar } from "react-chartjs-2";
 import "chart.js/auto";
 import {
-
   House,
   BookOpen,
   Plus,
@@ -36,7 +35,6 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
 import {
   api,
-
   available,
   listen,
   kinds,
@@ -493,7 +491,11 @@ function Profile({ h, say, go }: Props) {
     const form = e.currentTarget;
     const f = Object.fromEntries(new FormData(form));
     try {
-      await api(form.id, { ...f, rt: Number(f.rt), reset: f.reset === "on" });
+      if (f.password !== f.confirm) {
+        say("Konfirmasi kata sandi belum sama.");
+        return;
+      }
+      await api("password", { password: f.password });
       form.reset();
       say("Perubahan berhasil disimpan.");
     } catch {
@@ -516,7 +518,25 @@ function Profile({ h, say, go }: Props) {
         <form id="password" className="card" onSubmit={save}>
           <label>
             Sandi baru
-            <input type="password" name="password" minLength={10} required />
+            <input
+              type="password"
+              name="password"
+              minLength={10}
+              maxLength={72}
+              autoComplete="new-password"
+              required
+            />
+          </label>
+          <label>
+            Konfirmasi sandi baru
+            <input
+              type="password"
+              name="confirm"
+              minLength={10}
+              maxLength={72}
+              autoComplete="new-password"
+              required
+            />
           </label>
           <button className="primary">Ubah sandi</button>
         </form>

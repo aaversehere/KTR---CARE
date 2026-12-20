@@ -1,0 +1,6 @@
+bpy==4.3.0
+numpy==1.26.4
+moderngl==5.13.0
+Pillow==13.0.0
+piper-tts==1.9.2
+onnxruntime==1.32.0

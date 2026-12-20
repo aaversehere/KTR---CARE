@@ -1,10 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
-export const cloud = import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
-  ? createClient(
-      import.meta.env.VITE_SUPABASE_URL,
-      import.meta.env.VITE_SUPABASE_ANON_KEY,
-    )
-  : null;
+export const cloud =
+  import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
+    ? createClient(
+        import.meta.env.VITE_SUPABASE_URL,
+        import.meta.env.VITE_SUPABASE_ANON_KEY,
+      )
+    : null;
 const local =
   import.meta.env.VITE_LOCAL === "1" &&
   ["127.0.0.1", "localhost"].includes(location.hostname);
@@ -42,6 +43,8 @@ export async function api(action: string, payload: Record<string, any> = {}) {
     return;
   }
   if (action === "password") {
+    if (new TextEncoder().encode(payload.password).length > 72)
+      throw Error("Kata sandi terlalu panjang.");
     const { error } = await cloud.auth.updateUser({
       password: payload.password,
     });

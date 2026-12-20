@@ -28,6 +28,8 @@ export function Login({ start }: { start: (h: Home) => void }) {
     M("");
     if (signup && f.password !== f.confirm)
       return F("Konfirmasi kata sandi belum sama.");
+    if (signup && new TextEncoder().encode(String(f.password)).length > 72)
+      return F("Sandi terlalu panjang. Gunakan maksimal 72 byte.");
     B(true);
     try {
       if (signup) {

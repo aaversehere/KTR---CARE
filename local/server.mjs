@@ -103,7 +103,8 @@ createServer(async (req, res) => {
       ".woff2": "font/woff2",
       ".png": "image/png",
       ".vtt": "text/vtt",
-      ".svg": "image/svg+xml", ".webmanifest":"application/manifest+json",
+      ".svg": "image/svg+xml",
+      ".webmanifest": "application/manifest+json",
     }[extname(file)];
     res.writeHead(range ? 206 : 200, {
       "Content-Type": type || "application/octet-stream",

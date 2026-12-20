@@ -7,7 +7,7 @@ export function validate(p) {
     !/^[a-z0-9_-]{3,32}$/.test(login) ||
     typeof password !== "string" ||
     password.length < 10 ||
-    password.length > 72 ||
+    Buffer.byteLength(password) > 72 ||
     password !== confirm ||
     typeof name !== "string" ||
     name.trim().length < 2 ||

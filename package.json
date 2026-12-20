@@ -7,10 +7,10 @@
     "dev": "node local/server.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "film": "node media/render.mjs",
+    "film": "python media/voice.py && python media/encode.py",
     "test": "vitest run tests/",
     "e2e": "playwright test",
-    "seed": "node scripts/seed.mjs"
+    "owner": "node scripts/owner.mjs"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",

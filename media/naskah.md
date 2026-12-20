@@ -1,5 +1,4 @@
-# Naskah rekaman KTR Care
-Rekam satu berkas per judul di .recordings/1.wav sampai 4.wav (MP3 dan M4A juga diterima). Mulai setiap paragraf pada awal adegan. Enam adegan per video, masing-masing 15 detik untuk video 1 dan 3, 17,5 detik untuk video 2 dan 4. Beri jeda setelah tiap kalimat. Gunakan suara tanpa musik, tempat tenang dan volume yang konsisten.
+# Naskah KTR Care
 
 ## Mengenal Kawasan Tanpa Rokok
 Pernah melihat tanda rokok dicoret di sekitar kita? Tanda ini mengajak kita menjaga udara bersama. Mari berkenalan dengan Kawasan Tanpa Rokok, atau KTR.
@@ -14,7 +13,7 @@ Keenam, tempat kerja. Ketujuh, tempat umum dan tempat lain yang ditetapkan. Perh
 
 Saat melihat pelanggaran, utamakan keselamatan. Bila perlu, mintalah bantuan petugas. Yuk, bersama warga RW nol lima, kita jaga udara tetap bersih!
 
-## Bahaya Rokok dan Vape
+## Bahaya Rokok dan Vape bagi Remaja
 Coba bayangkan saat kamu berlari mengejar bola. Paru-paru bekerja memasukkan oksigen ke tubuh. Apa yang terjadi ketika udara yang kita hirup bercampur dengan asap rokok?
 
 Asap dari pembakaran tembakau membawa bahan kimia berbahaya ke saluran napas. Merokok dapat merusak paru-paru serta meningkatkan risiko penyakit jantung dan kanker.
@@ -52,3 +51,16 @@ Jika merasa tidak aman, menjauhlah dan minta bantuan. Buka KTR Care, pilih menu 
 Hindari menulis nama pribadi dalam kronologi. Bila memilih anonim, identitas disembunyikan dari warga lain. Pengurus RT dan kader terkait, serta Puskesmas, tetap dapat melihatnya.
 
 Petugas menerima pemberitahuan, memeriksa laporan, lalu mencatat tindak lanjut. Buka menu Riwayat untuk mengikuti perkembangannya. Mari mulai dari rumah kita, untuk RW nol lima bebas asap rokok!
+
+## Cara Menggunakan KTR Care dan Melaporkan Pelanggaran
+Melihat pelanggaran di sekitar kita? Buka KTR Care dari ponsel. Jika baru pertama kali menggunakan aplikasi, ketuk Daftar Akun dan pilih Warga.
+
+Isi nama, kategori, dan RT asal. Buat ID pengguna yang unik dan kata sandi yang kuat. Ulangi kata sandi, lalu kirim pendaftaran.
+
+Setelah berhasil, ketuk Masuk. Gunakan ID dan sandi yang baru dibuat. Di beranda, pilih tombol Buat laporan atau menu Lapor.
+
+Periksa RT tempat kejadian. Pilih jenis pelanggaran, tulis lokasi, lalu jelaskan apa yang Anda lihat. Hindari menyebut nama atau ciri pribadi orang lain.
+
+Anda bisa memilih anonim. Pengurus RT dan kader setempat serta Puskesmas tetap bisa membuka identitas Anda. Tekan Kirim laporan dan simpan nomornya.
+
+Lonceng petugas memberi tahu adanya laporan baru. Buka Riwayat untuk melihat status dan catatan petugas sampai selesai. Terima kasih sudah ikut menjaga lingkungan kita.
