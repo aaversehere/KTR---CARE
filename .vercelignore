@@ -1,0 +1,12 @@
+.env*
+.local/
+.recordings/
+test-results/
+playwright-report/
+node_modules/
+dist/
+.git/
+media/
+local/
+e2e/
+tests/
