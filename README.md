@@ -19,13 +19,15 @@ Gunakan Node 24. Jalankan npm ci dan npm run dev, lalu buka http://127.0.0.1:417
 
 ## Konfigurasi Supabase dan Vercel
 
-1. Gunakan proyek Supabase baru. Jalankan migrasi 001_core.sql , 002_registration.sql dan 003_shared_staff_key.sql di supabase/migrations secara berurutan. Periksa publikasi supabase_realtime untuk tabel updates. Jangan impor akun atau data latihan terdahulu.
+1. Gunakan proyek Supabase baru. Jalankan seluruh migrasi di supabase/migrations secara berurutan sampai 004_realtime_filter.sql. Periksa publikasi supabase_realtime untuk tabel updates. Jangan impor akun atau data latihan terdahulu.
 2. Aktifkan autentikasi sandi dan nonaktifkan pendaftaran Auth publik langsung. Pendaftaran mandiri aplikasi melewati POST /api/signup. Fungsi server memeriksa input dan membuat pengguna Auth dengan alamat internal berbasis ID. Alamat ini tidak digunakan untuk email. Pembuatan profil, penugasan, dan validasi kunci berada dalam satu transaksi register_profile yang hanya dapat dipanggil service_role. Jika koneksi putus di antara pembuatan Auth dan profil, periksa akun tanpa profil secara privat sebelum mencoba ulang.
 3. Isi .env.local dan pengaturan Production di Vercel sesuai .env.example. VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY adalah URL proyek dan kunci publik. SUPABASE_SERVICE_ROLE_KEY hanya untuk fungsi server dan pemilik sistem. Jangan menaruh kunci privat pada variabel berawalan VITE_. VITE_VIDEO_URL opsional untuk bucket publik khusus video. Secara default gunakan /video.
 4. Jalankan npm run build dan deploy Vite beserta fungsi api melalui Vercel. Tanpa konfigurasi Supabase, build publik menampilkan pemberitahuan layanan belum tersedia. Jangan menetapkan VITE_LOCAL pada proyek publik.
 5. Uji alur akun dan privasi pada proyek pengujian terpisah sebelum rilis. Terapkan pembatasan laju permintaan /api/signup di Vercel dan verifikasi domain, kuota, serta kebijakan privasi sebelum memasukkan data warga.
 
 ## Panduan khusus pemilik sistem
+
+Uji integrasi Supabase prarilis pada 21 Desember 2026 berhasil dengan dua sesi terpisah. Registrasi warga dan admin menghasilkan HTTP 201. Admin menerima notifikasi dan melihat nama Anonim. Warga melihat status Diproses lalu Selesai. Supabase Realtime mengirim tiga pembaruan. Akun dan laporan pengujian telah dihapus.
 
 Jalankan npm run owner -- shared di terminal privat untuk membuat atau mengganti satu kunci bagi seluruh petugas. Ikuti konfigurasi lokal di bawah bila memakai PGlite. Database hanya menyimpan hash. Pemegang kode dapat mendaftar pada jabatan mana pun termasuk Puskesmas yang bisa melihat identitas anonim se-RW. Bagikan hanya kepada petugas resmi. Rotasi kode tidak mencabut akun yang sudah aktif.
 

@@ -1,0 +1,5 @@
+project_id = "ktrcare"
+
+[auth]
+site_url = "https://ktr-care-rw05.vercel.app"
+enable_signup = false
