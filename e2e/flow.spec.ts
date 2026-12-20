@@ -1,47 +1,57 @@
 import { test, expect, type Page } from "@playwright/test";
 const btn = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true }).first();
-async function login(p: Page, id: string, staff = false) {
-  await p.goto("/");
-  if (staff) await btn(p, "Petugas").click();
-  await p.locator("[name=login]").fill(id);
-  await p.locator("[name=password]").fill("DemoRW05!");
-  await btn(p, "Masuk").click();
-  await expect(btn(p, "Beranda")).toBeVisible();
+const password = "KataSandiUji9021";
+async function enter(page: Page, user: string) {
+  await page.locator("[name=login]").fill(user);
+  await page.locator("[name=password]").fill(password);
+  await btn(page, "Masuk ke KTR Care").click();
+  await expect(btn(page, "Beranda")).toBeVisible();
 }
-test("Warga dan admin, realtime, status, grafik, persistensi", async ({
-  browser,
-  page,
-}) => {
-  const admin =
-    process.env.DEMO_URL || process.env.VITE_DEMO
-      ? await page.context().newPage()
-      : await browser.newPage({
-          baseURL: "http://127.0.0.1:4187",
-          viewport: { width: 1380, height: 900 },
-        });
+async function register(page: Page, user: string, staff = false) {
+  await page.goto("/");
+  await expect(page.getByText(/simulasi|demo/i)).toHaveCount(0);
+  await expect(page.locator(".logo img")).toBeVisible();
+  if (staff) {
+    await btn(page, "Petugas").click();
+    await page.locator("[name=activation]").fill(process.env.TEST_INVITE!);
+  }
+  await page
+    .locator("[name=name]")
+    .fill(staff ? "Petugas Pengujian" : "Warga Pengujian");
+  await page.locator("[name=login]").fill(user);
+  await page.locator("[name=password]").fill(password);
+  await page.locator("[name=confirm]").fill(password);
+  await btn(page, "Buat akun").click();
+  await expect(page.getByText(/Akun berhasil dibuat/)).toBeVisible();
+  await enter(page, user);
+}
+test("Pendaftaran dan pelaporan antar sesi", async ({ page, browser }) => {
+  const admin = await browser.newPage({
+    baseURL: "http://127.0.0.1:4197",
+    viewport: { width: 1380, height: 900 },
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.waitForSelector("form");
-  await page.screenshot({ path: ".local/login.png" });
-  await login(admin, "admin05", true);
-  await login(page, "warga01");
-  const plot = admin.locator("canvas");
-  await admin.waitForTimeout(1200);
-  const before = await plot.screenshot();
+  await page.waitForSelector(".logo img");
+  await page.screenshot({ path: ".local/signup.png", fullPage: true });
+  await register(admin, "koordinator", true);
+  await register(page, "pendaftar");
+  await expect(page.locator(".s0 strong")).toHaveText("0");
+  await page.screenshot({ path: ".local/warga.png", fullPage: true });
   await btn(page, "Lapor").click();
   await page.locator("[name=kind]").selectOption("0");
-  await page.locator("[name=place]").fill("Pos ronda");
-  await page.locator("[name=story]").fill("Simulasi pengujian pelaporan");
-  const t = Date.now();
+  await page.locator("[name=place]").fill("Lokasi uji");
+  await page.locator("[name=story]").fill("Kronologi pengujian");
+  await page.locator("[name=anon]").check();
+  const start = Date.now();
   await btn(page, "Kirim laporan").click();
-  await expect(btn(admin, "Notifikasi 1")).toBeVisible({ timeout: 4900 });
-  console.log("Notifikasi ms", Date.now() - t);
-  await admin.waitForTimeout(1400);
-  expect(before.equals(await plot.screenshot())).toBeFalsy();
-  await admin.screenshot({ path: ".local/admin.png" });
+  await expect(btn(admin, "Notifikasi 1")).toBeVisible({ timeout: 5000 });
+  console.log("Notifikasi", Date.now() - start);
+  await expect(admin.locator(".s0 strong")).toHaveText("1");
   await btn(admin, "Notifikasi 1").click();
   await admin.getByText("Lihat detail laporan").first().click();
+  await expect(admin.getByText("Pelapor · Anonim")).toBeVisible();
   await btn(admin, "Verifikasi dan proses").click();
   await btn(page, "Pantau laporan").click();
   await expect(page.getByText("Laporan telah diverifikasi.")).toBeVisible();
@@ -50,32 +60,15 @@ test("Warga dan admin, realtime, status, grafik, persistensi", async ({
   await expect(page.getByText("Tanda telah dipasang")).toBeVisible();
   await btn(page, "Profil").click();
   await btn(page, "Keluar").click();
-  await login(page, "warga01");
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: ".local/mobile.png", fullPage: true });
+  await btn(page, "Masuk").click();
+  await enter(page, "pendaftar");
   await btn(page, "Riwayat").click();
   await expect(page.locator(".row").first()).toContainText("Selesai");
   await admin.close();
 });
-test("MP4 dan kuis", async ({ page }) => {
-  await login(page, "warga03");
+test("Edukasi dan kuis", async ({ page }) => {
+  await register(page, "pembaca");
   await btn(page, "Edukasi").click();
-  await btn(page, "Video").click();
-  await expect(page.locator("video")).toHaveCount(4);
-  for (const v of await page.locator("video").all()) {
-    await v.evaluate(async (e: HTMLVideoElement) => {
-      e.muted = true;
-      await e.play();
-    });
-    await expect
-      .poll(() => v.evaluate((e: HTMLVideoElement) => e.currentTime))
-      .toBeGreaterThan(0.2);
-    const length = await v.evaluate((e: HTMLVideoElement) => {
-      e.pause();
-      return e.duration;
-    });
-    expect([90, 105]).toContain(Math.round(length));
-  }
   await btn(page, "Kuis").click();
   for (let i of [1, 0, 2, 1, 2, 0, 1, 2, 1, 0]) {
     await page.locator(".choice").nth(i).click();
@@ -84,29 +77,31 @@ test("MP4 dan kuis", async ({ page }) => {
   }
   await expect(page.getByText("Nilai Anda 100/100")).toBeVisible();
 });
-test("Laporan anonim RT 03 dan akses kader", async ({ page }) => {
-  test.skip(!process.env.DEMO_URL && !process.env.VITE_DEMO);
-  const admin = await page.context().newPage();
-  const kader = await page.context().newPage();
-  await login(admin, "admin05", true);
-  await login(kader, "kader03", true);
-  await login(page, "warga03");
-  await btn(page, "Lapor").click();
-  await page.locator("[name=kind]").selectOption("4");
-  await page.locator("[name=place]").fill("Lokasi simulasi");
-  await page
-    .locator("[name=story]")
-    .fill("Tidak ada stiker di fasilitas contoh");
-  await page.locator("[name=anon]").check();
-  await btn(page, "Kirim laporan").click();
-  for (const p of [admin, kader]) {
-    await btn(p, "Notifikasi 1").click();
-    await p.getByText("Lihat detail laporan").first().click();
-    await expect(p.getByText("Pelapor · Anonim")).toBeVisible();
+test("Lima video bernarasi", async ({ page }) => {
+  await register(page, "penonton");
+  await btn(page, "Edukasi").click();
+  await btn(page, "Video").click();
+  await expect(page.locator("video")).toHaveCount(5);
+  for (const [i, v] of (await page.locator("video").all()).entries()) {
+    await v.evaluate(async (e: HTMLVideoElement) => {
+      e.muted = true;
+      await e.play();
+    });
+    await expect
+      .poll(() => v.evaluate((e: HTMLVideoElement) => e.currentTime))
+      .toBeGreaterThan(0.2);
+    expect(
+      Math.round(
+        await v.evaluate((e: HTMLVideoElement) => {
+          e.pause();
+          return e.duration;
+        }),
+      ),
+    ).toBe([90, 120, 105, 120, 90][i]);
+    await page.getByText("Putar ulang").nth(i).click();
+    await expect
+      .poll(() => v.evaluate((e: HTMLVideoElement) => e.paused))
+      .toBe(false);
+    await v.evaluate((e: HTMLVideoElement) => e.pause());
   }
-  await expect(admin.getByText(/Buka identitas/)).toHaveCount(0);
-  await kader.getByText(/Buka identitas/).click();
-  await expect(kader.getByText(/Raka Pratama/)).toBeVisible();
-  await page.reload();
-  await expect(page.locator(".row").first()).toContainText("Belum tersedia");
 });

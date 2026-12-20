@@ -1,0 +1,46 @@
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { validate, digest } from "../scripts/registration.mjs";
+export async function invite(db, login, role, rt, key) {
+  await db.query(
+    "insert into activation_keys(login,role,rt,digest) values($1,$2,$3,$4)",
+    [login, role, rt, digest(key)],
+  );
+}
+export async function password(db, id, secret) {
+  if (typeof secret !== "string" || secret.length < 10 || secret.length > 72)
+    throw Error();
+  const salt = randomBytes(16).toString("hex");
+  await db.query(
+    "insert into credentials values($1,$2,$3) on conflict(id) do update set hash=excluded.hash,salt=excluded.salt",
+    [id, salt, scryptSync(secret, salt, 64).toString("hex")],
+  );
+}
+export async function signup(db, p) {
+  const input = validate(p);
+  const uid = crypto.randomUUID();
+  await db.transaction(async (t) => {
+    await t.query("insert into auth.users values($1)", [uid]);
+    await t.query("select register_profile($1,$2,$3,$4,$5,$6,$7)", [
+      uid,
+      ...Object.values(input),
+    ]);
+    await password(t, uid, p.password);
+  });
+}
+export async function login(db, p) {
+  const user = (
+    await db.query(
+      "select * from profiles join credentials using(id) where login=$1",
+      [p.login],
+    )
+  ).rows[0];
+  if (
+    !user ||
+    !timingSafeEqual(
+      Buffer.from(user.hash, "hex"),
+      scryptSync(p.password, user.salt, 64),
+    )
+  )
+    throw Error();
+  return user;
+}

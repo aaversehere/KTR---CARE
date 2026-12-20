@@ -37,9 +37,10 @@ const modules = [
 ];
 const videos = [
   "Mengenal Kawasan Tanpa Rokok",
-  "Bahaya Rokok dan Vape",
+  "Bahaya Rokok dan Vape bagi Remaja",
   "Bahaya Perokok Pasif",
   "Bersama Mewujudkan RW 05 Bebas Asap Rokok",
+  "Cara Menggunakan KTR Care dan Melaporkan Pelanggaran",
 ];
 const quiz: [string, string[], number, string][] = [
   [
@@ -232,7 +233,6 @@ export function Learn({
         ))}
       {tab === 1 && (
         <>
-          <p>Pratinjau animasi dengan musik dan teks. Narasi belum direkam.</p>
           <div className="learn">
             {videos.map((t, i) => (
               <section className="card" key={i}>

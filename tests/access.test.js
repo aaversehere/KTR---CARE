@@ -1,8 +1,38 @@
+import { accounts } from "./fixtures.mjs";
+import { signup, invite, login } from "../local/auth.mjs";
 import { test, expect } from "vitest";
 import { open } from "../local/db.mjs";
 test("Hak akses, privasi anonim, notifikasi dan progres", async () => {
   const { db, rpc } = await open();
   try {
+    const password = crypto.randomUUID();
+    const activation = crypto.randomUUID();
+    await expect(login(db, { login: "admin05", password })).rejects.toThrow();
+    for (const [login, name, rt, category, role] of accounts) {
+      const input = {
+        login,
+        name,
+        rt,
+        category,
+        role,
+        password,
+        confirm: password,
+        activation: activation + login,
+      };
+      if (role) {
+        await invite(db, login, role, rt, input.activation);
+        await expect(signup(db, { ...input, rt: 7 })).rejects.toThrow();
+        await expect(signup(db, { ...input, activation })).rejects.toThrow();
+        await expect(
+          signup(db, { ...input, role: null, category: "Remaja" }),
+        ).rejects.toThrow();
+      }
+      await signup(db, input);
+      await expect(signup(db, input)).rejects.toThrow();
+    }
+    expect((await login(db, { login: "admin05", password })).login).toBe(
+      "admin05",
+    );
     const users = Object.fromEntries(
       (await db.query("select login,id from profiles")).rows.map((p) => [
         p.login,

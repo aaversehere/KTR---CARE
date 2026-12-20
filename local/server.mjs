@@ -1,11 +1,17 @@
+import { invite, signup, login, password } from "./auth.mjs";
 import { open } from "./db.mjs";
 import { createServer } from "node:http";
 import { existsSync, createReadStream, statSync, mkdirSync } from "node:fs";
 import { resolve, sep, extname } from "node:path";
 import { build } from "vite";
 mkdirSync(".local", { recursive: true });
+process.env.VITE_LOCAL = "1";
 if (!process.env.SKIP_BUILD) await build();
-const { db, rpc } = await open(process.env.TEST_DB ? "memory://" : ".local/db");
+const { db, rpc } = await open(
+  process.env.TEST_DB ? "memory://" : ".local/mandiri",
+);
+if (process.env.TEST_DB)
+  await invite(db, "koordinator", "Admin", 1, process.env.TEST_INVITE);
 const sessions = new Map(),
   streams = new Set(),
   root = resolve("dist");
@@ -39,13 +45,17 @@ createServer(async (req, res) => {
       }
       const { action, payload = {} } = JSON.parse(body);
       res.setHeader("Content-Type", "application/json");
+
+      if (action === "signup") {
+        await signup(db, payload);
+        return res.end("true");
+      }
+      if (action === "password" && id) {
+        await password(db, id, payload.password);
+        return res.end("true");
+      }
       if (action === "login") {
-        const user = (
-          await db.query("select id from profiles where login=$1", [
-            payload.login,
-          ])
-        ).rows[0];
-        if (!user || payload.password !== "DemoRW05!") throw Error();
+        const user = await login(db, payload);
         const key = crypto.randomUUID();
         sessions.set(key, user.id);
         res.setHeader(
@@ -93,7 +103,7 @@ createServer(async (req, res) => {
       ".woff2": "font/woff2",
       ".png": "image/png",
       ".vtt": "text/vtt",
-      ".svg": "image/svg+xml",
+      ".svg": "image/svg+xml", ".webmanifest":"application/manifest+json",
     }[extname(file)];
     res.writeHead(range ? 206 : 200, {
       "Content-Type": type || "application/octet-stream",

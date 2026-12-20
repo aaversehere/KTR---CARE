@@ -1,13 +1,16 @@
 import { createClient } from "@supabase/supabase-js";
-export const cloud = import.meta.env.VITE_SUPABASE_URL
+export const cloud = import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
   ? createClient(
       import.meta.env.VITE_SUPABASE_URL,
       import.meta.env.VITE_SUPABASE_ANON_KEY,
     )
   : null;
-export const simulation = !cloud && import.meta.env.VITE_DEMO === "1";
+const local =
+  import.meta.env.VITE_LOCAL === "1" &&
+  ["127.0.0.1", "localhost"].includes(location.hostname);
+export const available = !!cloud || local;
 export async function api(action: string, payload: Record<string, any> = {}) {
-  if (simulation) return (await import("./demo")).demo(action, payload);
+  if (!available) throw Error("Layanan belum tersedia");
   if (!cloud) {
     const r = await fetch("/api/local", {
       method: "POST",
@@ -17,9 +20,18 @@ export async function api(action: string, payload: Record<string, any> = {}) {
     if (!r.ok) throw Error("Periksa akun atau data Anda.");
     return r.json();
   }
+  if (action === "signup") {
+    const r = await fetch("/api/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) throw Error("Pendaftaran gagal");
+    return;
+  }
   if (action === "login") {
     const { error } = await cloud.auth.signInWithPassword({
-      email: payload.login + "@akun.ktrcare.id",
+      email: payload.login + "@akun.ktrcare.invalid",
       password: payload.password,
     });
     if (error) throw Error("ID atau kata sandi salah.");
@@ -34,20 +46,6 @@ export async function api(action: string, payload: Record<string, any> = {}) {
       password: payload.password,
     });
     if (error) throw Error("Gagal mengubah sandi. Silakan masuk kembali.");
-    return;
-  }
-  if (action === "accounts") {
-    const r = await fetch("/api/accounts", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization:
-          "Bearer " +
-          (await cloud.auth.getSession()).data.session?.access_token,
-      },
-      body: JSON.stringify(payload),
-    });
-    if (!r.ok) throw Error("Periksa ID, nama, dan sandi warga.");
     return;
   }
   const { data, error } = await cloud.rpc("ktr", { action, payload });
@@ -66,15 +64,11 @@ export function listen(refresh: () => void) {
       refresh,
     )
     .subscribe();
-  const sync = (e: StorageEvent) => {
-    if (e.key === "ktr.simulasi.1") refresh();
-  };
-  if (simulation) window.addEventListener("storage", sync);
-  const stream = cloud || simulation ? null : new EventSource("/api/events");
+  const stream = cloud ? null : new EventSource("/api/events");
   if (stream) stream.onmessage = refresh;
   return () => {
     clearInterval(timer);
-    window.removeEventListener("storage", sync);
+
     window.removeEventListener("online", refresh);
     window.removeEventListener("focus", refresh);
     stream?.close();

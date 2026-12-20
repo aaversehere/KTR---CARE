@@ -1,10 +1,11 @@
+import { Login, brand as logo } from "./Login";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { motion } from "motion/react";
 import { Bar } from "react-chartjs-2";
 import "chart.js/auto";
 import {
-  ShieldCheck,
+
   House,
   BookOpen,
   Plus,
@@ -35,8 +36,8 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
 import {
   api,
-  cloud,
-  simulation,
+
+  available,
   listen,
   kinds,
   states,
@@ -50,14 +51,6 @@ import {
 } from "./data";
 import { Learn } from "./learn";
 type Go = (s: string) => void;
-const logo = (
-  <div className="logo">
-    <span>
-      <ShieldCheck size={29} />
-    </span>
-    KTR <em>Care</em>
-  </div>
-);
 const colors = ["#f5aa38", "#4896e7", "#13ad8c"];
 const pill = (n: number) => <span className={"pill p" + n}>{states[n]}</span>;
 const options = rts.map((n) => (
@@ -65,123 +58,6 @@ const options = rts.map((n) => (
     {rt(n)}
   </option>
 ));
-function Login({ start }: { start: (h: Home) => void }) {
-  const [staff, set] = useState(false),
-    [show, toggle] = useState(false),
-    [error, err] = useState(""),
-    [busy, wait] = useState(false);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    wait(true);
-    err("");
-    const f = new FormData(e.currentTarget);
-    try {
-      await api("login", {
-        login: String(f.get("login")).trim().toLowerCase(),
-        password: f.get("password"),
-      });
-      const h: Home = await api("home");
-      if (!!h.user.role !== staff) {
-        await api("logout");
-        throw Error("Pilih jenis akses sesuai akun Anda.");
-      }
-      start(h);
-    } catch {
-      err("Periksa jenis akses, ID pengguna, dan kata sandi Anda.");
-    } finally {
-      wait(false);
-    }
-  }
-  return (
-    <main className="login">
-      <section className="welcome">
-        {logo}
-        <div className="intro">
-          <small>PROGRAM KESEHATAN • RW 05</small>
-          <h1>
-            Udara bersih,
-            <br />
-            warga lebih sehat.
-          </h1>
-          <p>
-            Belajar dan laporkan pelanggaran Kawasan Tanpa Rokok di lingkungan
-            kita.
-          </p>
-        </div>
-        <img src="/kampung.svg" alt="Lingkungan RW 05 bebas asap rokok" />
-      </section>
-      <form onSubmit={submit}>
-        <h1>Selamat datang!</h1>
-        <p>Masuk ke akun KTR Care Anda.</p>
-        <div className="tabs">
-          {["Warga", "Petugas"].map((s, i) => (
-            <button
-              key={s}
-              type="button"
-              className={staff === !!i ? "chosen" : ""}
-              onClick={() => {
-                set(!!i);
-                err("");
-              }}
-            >
-              {i ? <ShieldCheck /> : <UserRound />}
-              {s}
-            </button>
-          ))}
-        </div>
-        <label>
-          ID pengguna
-          <input
-            name="login"
-            autoComplete="username"
-            required
-            placeholder={
-              staff ? "ID admin atau petugas" : "ID warga atau remaja"
-            }
-          />
-        </label>
-        <label>
-          Kata sandi
-          <div className="pass">
-            <input
-              name="password"
-              type={show ? "text" : "password"}
-              required
-              autoComplete="current-password"
-              placeholder="Masukkan kata sandi"
-            />
-            <button
-              type="button"
-              aria-label="Tampilkan sandi"
-              onClick={() => toggle(!show)}
-            >
-              {show ? <EyeOff /> : <Eye />}
-            </button>
-          </div>
-        </label>
-        {error && <p role="alert">{error}</p>}
-        <button className="primary" disabled={busy}>
-          {busy ? "Memeriksa…" : "Masuk"}
-          <ArrowRight />
-        </button>
-        {!cloud ? (
-          <p className="hint">
-            {simulation
-              ? "Demo satu browser · Buka tab kedua untuk akun lain. Jangan gunakan data pribadi."
-              : "Demo lokal"}{" "}
-            Gunakan ID <b>{staff ? "admin05" : "warga01"}</b> dan sandi{" "}
-            <b>DemoRW05!</b>. Gunakan data simulasi.
-          </p>
-        ) : (
-          <p className="hint">
-            Untuk mendapatkan ID atau mengatur ulang sandi, hubungi petugas RW
-            05.
-          </p>
-        )}
-      </form>
-    </main>
-  );
-}
 function Rows({
   items,
   staff,
@@ -636,51 +512,13 @@ function Profile({ h, say, go }: Props) {
           Keluar
         </button>
       </section>
-      {cloud && (
+      {available && (
         <form id="password" className="card" onSubmit={save}>
           <label>
             Sandi baru
             <input type="password" name="password" minLength={10} required />
           </label>
           <button className="primary">Ubah sandi</button>
-        </form>
-      )}
-      {cloud && u.role === "Admin" && (
-        <form className="card" id="accounts" onSubmit={save}>
-          <h3>Akun warga</h3>
-          <label>
-            ID pengguna
-            <input name="login" pattern="[a-z0-9_\-]{3,32}" required />
-          </label>
-          <label>
-            Nama warga
-            <input name="name" />
-          </label>
-          <label>
-            Asal RT<select name="rt">{options}</select>
-          </label>
-          <label>
-            Peran
-            <select name="category">
-              {[
-                "Warga umum",
-                "Remaja",
-                "Kader kesehatan",
-                "Tenaga kesehatan",
-              ].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Sandi awal
-            <input type="password" name="password" minLength={10} required />
-          </label>
-          <label className="check">
-            <input type="checkbox" name="reset" />
-            Atur ulang sandi akun yang ada
-          </label>
-          <button className="primary">Simpan akun</button>
         </form>
       )}
     </div>
@@ -843,11 +681,6 @@ function App() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
         >
-          {simulation && (
-            <small className="demo">
-              <Info /> Simulasi satu browser · Gunakan data fiktif saja
-            </small>
-          )}
           {offline && (
             <p role="alert">Sinkronisasi terputus. Mencoba kembali…</p>
           )}

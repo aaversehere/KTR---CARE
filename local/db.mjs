@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
-import { accounts } from "../scripts/accounts.mjs";
+
 export async function open(path) {
   const db = new PGlite(path);
   if (
@@ -16,23 +16,12 @@ export async function open(path) {
           "",
         ),
       );
-      for (const [login, name, rt, category, role] of accounts) {
-        let id = crypto.randomUUID();
-        await t.query("insert into auth.users values($1)", [id]);
-        await t.query("insert into profiles values($1,$2,$3,$4,$5)", [
-          id,
-          login,
-          name,
-          category,
-          rt,
-        ]);
-        if (role)
-          await t.query("insert into staff_assignments values($1,$2,$3)", [
-            id,
-            role,
-            ["RT", "Kader"].includes(role) ? rt : null,
-          ]);
-      }
+      await t.exec(
+        readFileSync("supabase/migrations/002_registration.sql", "utf8"),
+      );
+      await t.exec(
+        "create table credentials (id uuid primary key references auth.users,salt text,hash text)",
+      );
     });
   }
   const rpc = (id, action, payload = {}) =>

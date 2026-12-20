@@ -5,9 +5,9 @@
     sans-serif;
   color: #163346;
   background: #f5f8fa;
-  --teal: #00796d;
+  --teal: #066bb2;
   --line: #e2eaed;
-  --mint: #e2f8f0;
+  --mint: #eaf6ff;
 }
 body {
   margin: 0;
@@ -135,14 +135,14 @@ hr {
 .welcome {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(145deg, #dbf8ef, #e4f6fd);
+  background: linear-gradient(145deg, #eaf6ff, #e4f6fd);
   padding: 6vw 7vw 30vw;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 6vh;
 }
-.welcome img {
+.welcome > img {
   position: absolute;
   bottom: 0;
   right: 0;
@@ -152,7 +152,7 @@ hr {
   font-size: clamp(36px, 3.7vw, 72px);
   line-height: 1.14;
   letter-spacing: -0.055em;
-  color: #10574f;
+  color: #062d65;
   margin: 18px 0;
 }
 .intro p {
@@ -309,7 +309,7 @@ nav .active {
   display: flex;
 }
 .staff aside {
-  background: #113f4b;
+  background: #062d65;
   color: white;
 }
 .staff aside .logo,
@@ -321,7 +321,7 @@ nav .active {
 }
 .staff nav .active,
 .staff nav button:hover {
-  background: #1d6068;
+  background: #075493;
 }
 .app main {
   margin-left: 230px;
@@ -529,7 +529,7 @@ header .logo {
   left: 50%;
   transform: translateX(-50%);
   padding: 15px 22px;
-  background: #113f4b;
+  background: #062d65;
   color: white;
   box-shadow: 0 4px 15px #14354730;
   border-radius: 13px;
@@ -699,7 +699,7 @@ progress {
     gap: 24px;
     min-height: 215px;
   }
-  .welcome img {
+  .welcome > img {
     width: 49%;
     right: -6%;
   }
@@ -796,7 +796,7 @@ progress {
   .stat p {
     font-size: 11px;
   }
-  .welcome img {
+  .welcome > img {
     right: -13%;
     width: 58%;
   }
@@ -813,23 +813,82 @@ progress {
     font-size: 16px;
   }
 }
-.demo {
-  font-size: 11px;
-  letter-spacing: 0;
-  background: #fff4dd;
-  color: #855617;
-  padding: 8px 12px;
-  border-radius: 10px;
-}
-.demo svg {
-  width: 16px;
-}
+
 @media (max-width: 650px) {
-  .welcome img {
+  .welcome > img {
     right: -4%;
     width: 50%;
   }
   .intro h1 {
     font-size: clamp(20px, 5.9vw, 25px);
+  }
+}
+
+.logo img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+.welcome .logo img {
+  width: 110px;
+  height: 110px;
+}
+.welcome {
+  padding: 3vw 5vw 27vw;
+  gap: 2vh;
+}
+.intro h1 {
+  font-size: clamp(30px, 3.1vw, 57px);
+}
+.login label {
+  margin-top: 13px;
+}
+.login fieldset {
+  min-width: 0;
+}
+.login fieldset:disabled {
+  opacity: 0.58;
+}
+.login form {
+  width: min(425px, 88%);
+}
+.primary {
+  background: linear-gradient(120deg, #075eaf, #078dda);
+}
+.hero {
+  background-color: #eaf6ff;
+}
+header .logo {
+  display: flex;
+  order: -1;
+  font-size: 0;
+  gap: 0;
+}
+@media (max-width: 870px) {
+  .welcome {
+    padding: 18px 5%;
+    gap: 7px;
+  }
+  .welcome .logo img {
+    width: 66px;
+    height: 66px;
+  }
+  .welcome .intro {
+    width: 57%;
+  }
+  .intro h1 {
+    font-size: clamp(17px, 4.45vw, 26px);
+    margin: 0;
+  }
+  .welcome > img {
+    width: 44%;
+    right: 0;
+  }
+  .login form {
+    padding: 20px 0;
+  }
+  header .logo {
+    font-size: 21px;
+    gap: 5px;
   }
 }
