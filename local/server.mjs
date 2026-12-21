@@ -69,7 +69,7 @@ createServer(async (req, res) => {
       }
       if (!id) throw Error();
       const data = await rpc(id, action, payload);
-      if (["create", "update"].includes(action))
+      if (["create", "update", "trash", "restore"].includes(action))
         for (let client of streams) client.write("data: sync\n\n");
       return res.end(JSON.stringify(data));
     }
@@ -114,7 +114,11 @@ createServer(async (req, res) => {
         : {}),
     });
     createReadStream(file, { start, end }).pipe(res);
-  } catch {
+  } catch (e) {
+    if (e.message === "RT_REQUIRED" || e.code === "23505") {
+      res.writeHead(409);
+      return res.end("Conflict");
+    }
     res.writeHead(403);
     res.end("Akses atau data tidak valid");
   }

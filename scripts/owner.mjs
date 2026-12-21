@@ -1,12 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { client } from "./manage.mjs";
 import { digest } from "./registration.mjs";
-const [op, login] = process.argv.slice(2);
-if (
-  op !== "shared" &&
-  !(op === "recover" && /^[a-z0-9_-]{3,32}$/.test(login || ""))
-)
-  throw Error("Gunakan shared atau recover ID");
+const [op, name, area] = process.argv.slice(2);
+if (op !== "shared" && !(op === "recover" && name && /^[1-7]$/.test(area)))
+  throw Error("Gunakan shared atau recover Nama RT");
 const secret =
   op === "shared"
     ? "KTR-" +
@@ -20,9 +17,12 @@ if (process.env.KTR_LOCAL_OWNER === "1") {
     if (op === "shared") await setStaffKey(db, secret);
     else {
       const user = (
-        await db.query("select id from profiles where login=$1", [login])
+        await db.query("select id from profiles where name=$1 and rt=$2", [
+          name,
+          area,
+        ])
       ).rows[0];
-      if (!user) throw Error("ID tidak terdaftar");
+      if (!user) throw Error("Nama tidak terdaftar");
       await password(db, user.id, secret);
     }
   } finally {
@@ -40,7 +40,8 @@ if (process.env.KTR_LOCAL_OWNER === "1") {
     const { data } = await db
       .from("profiles")
       .select("id")
-      .eq("login", login)
+      .eq("name", name)
+      .eq("rt", Number(area))
       .single()
       .throwOnError();
     const { error } = await db.auth.admin.updateUserById(data.id, {

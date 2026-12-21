@@ -7,13 +7,15 @@ export const brand = (
   </div>
 );
 export function Login({ start }: { start: (h: Home) => void }) {
-  const [signup, S] = useState(true),
+  const [needRt, askRt] = useState(false),
+    [signup, S] = useState(true),
     [staff, A] = useState(false),
     [show, E] = useState(false),
     [busy, B] = useState(false),
     [error, F] = useState(""),
     [message, M] = useState("");
   function switchTab(s: boolean) {
+    askRt(false);
     S(s);
     F("");
     M("");
@@ -23,7 +25,6 @@ export function Login({ start }: { start: (h: Home) => void }) {
     e.preventDefault();
     if (!available || busy) return;
     const f = Object.fromEntries(new FormData(e.currentTarget));
-    const login = String(f.login).trim().toLowerCase();
     F("");
     M("");
     if (signup && f.password !== f.confirm)
@@ -33,18 +34,32 @@ export function Login({ start }: { start: (h: Home) => void }) {
     B(true);
     try {
       if (signup) {
-        await api("signup", { ...f, login, rt: Number(f.rt) });
+        await api("signup", { ...f, rt: Number(f.rt) });
         switchTab(false);
-        M("Akun berhasil dibuat. Silakan masuk dengan ID dan kata sandi Anda.");
+        M(
+          "Akun berhasil dibuat. Silakan masuk dengan nama lengkap dan kata sandi Anda.",
+        );
       } else {
-        await api("login", { login, password: f.password });
+        await api("login", {
+          name: f.name,
+          rt: Number(f.rt) || undefined,
+          password: f.password,
+        });
         start(await api("home"));
       }
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.message === "Conflict") {
+        if (!signup) askRt(true);
+        return F(
+          signup
+            ? "Nama sudah dipakai di RT ini. Tambahkan nama pembeda, misalnya Siti Aisyah (Ibu Rina)."
+            : "Nama sama terdaftar di beberapa RT. Pilih RT saat mendaftar.",
+        );
+      }
       F(
         signup
-          ? "Pendaftaran gagal. Pastikan ID belum dipakai serta data diri dan kunci petugas sudah benar."
-          : "Tidak bisa masuk. Periksa ID, sandi, dan koneksi.",
+          ? "Pendaftaran gagal. Pastikan data diri dan kunci petugas sudah benar."
+          : "Tidak bisa masuk. Periksa nama, sandi, dan koneksi.",
       );
     } finally {
       B(false);
@@ -111,16 +126,7 @@ export function Login({ start }: { start: (h: Home) => void }) {
                   </button>
                 ))}
               </div>
-              <label>
-                Nama lengkap
-                <input
-                  required
-                  name="name"
-                  autoComplete="name"
-                  minLength={2}
-                  maxLength={80}
-                />
-              </label>
+
               <div className="grid grid-cols-2 gap-3">
                 <label>
                   {staff ? "Jabatan" : "Kategori"}
@@ -170,16 +176,29 @@ export function Login({ start }: { start: (h: Home) => void }) {
             </>
           )}
           <label>
-            ID pengguna
+            Nama lengkap
             <input
-              name="login"
+              name="name"
               required
-              autoComplete="username"
-              autoCapitalize="none"
-              pattern="[A-Za-z0-9_\-]{3,32}"
-              placeholder="3–32 huruf, angka, _ atau -"
+              autoComplete={signup ? "name" : "username"}
+              minLength={2}
+              maxLength={80}
+              onChange={() => askRt(false)}
             />
           </label>
+          {!signup && needRt && (
+            <label>
+              RT terdaftar
+              <select name="rt" required defaultValue="">
+                <option value="">Pilih RT</option>
+                {rts.map((n) => (
+                  <option key={n} value={n}>
+                    {rt(n)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>
             Kata sandi
             <div className="pass">
@@ -187,10 +206,10 @@ export function Login({ start }: { start: (h: Home) => void }) {
                 type={show ? "text" : "password"}
                 name="password"
                 autoComplete={signup ? "new-password" : "current-password"}
-                minLength={10}
+                minLength={6}
                 maxLength={72}
                 required
-                placeholder="Minimal 10 karakter"
+                placeholder="Minimal 6 karakter"
               />
               <button
                 type="button"

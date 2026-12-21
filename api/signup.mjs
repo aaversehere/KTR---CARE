@@ -25,10 +25,12 @@ export default async function signup(req, res) {
     if (profile.error) {
       if (profile.status >= 400 && profile.status < 500)
         await db.auth.admin.deleteUser(data.user.id);
+      if (profile.error.code === "23505")
+        return res.status(409).json({ error: "DUPLICATE" });
       throw profile.error;
     }
     res.status(201).json({ ok: true });
   } catch {
-    res.status(400).json({ error: "Periksa data akun atau gunakan ID lain." });
+    res.status(400).json({ error: "Periksa data akun." });
   }
 }

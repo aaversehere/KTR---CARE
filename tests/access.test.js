@@ -7,7 +7,7 @@ test("Hak akses, privasi anonim, notifikasi dan progres", async () => {
   try {
     const password = crypto.randomUUID();
     const activation = crypto.randomUUID();
-    await expect(login(db, { login: "admin05", password })).rejects.toThrow();
+    await expect(login(db, { name: "Ratna Dewi", password })).rejects.toThrow();
     await setStaffKey(db, activation);
     for (const [login, name, rt, category, role] of accounts) {
       const input = {
@@ -49,12 +49,12 @@ test("Hak akses, privasi anonim, notifikasi dan progres", async () => {
         t.exec("set local role authenticated; select * from staff_key"),
       ),
     ).rejects.toThrow();
-    expect((await login(db, { login: "admin05", password })).login).toBe(
-      "admin05",
+    expect((await login(db, { name: "Ratna Dewi", password })).name).toBe(
+      "Ratna Dewi",
     );
     const users = Object.fromEntries(
-      (await db.query("select login,id from profiles")).rows.map((p) => [
-        p.login,
+      (await db.query("select name,id from profiles")).rows.map((p) => [
+        accounts.find((a) => a[1] === p.name)?.[0] || "rt07",
         p.id,
       ]),
     );
@@ -104,6 +104,49 @@ test("Hak akses, privasi anonim, notifikasi dan progres", async () => {
         t.exec("set local role authenticated;select * from report_owners"),
       ),
     ).rejects.toThrow();
+
+    const dup = {
+      name: "  RATNA   Dewi ",
+      password: "abcdef",
+      confirm: "abcdef",
+      category: "Remaja",
+      rt: 3,
+    };
+    await signup(db, dup);
+    await expect(login(db, dup)).resolves.toMatchObject({ rt: 3 });
+    await expect(login(db, { ...dup, rt: undefined })).rejects.toThrow(
+      "RT_REQUIRED",
+    );
+    await expect(signup(db, { ...dup, rt: 1 })).rejects.toThrow();
+    await expect(
+      signup(db, { ...dup, rt: 4, password: "12345", confirm: "12345" }),
+    ).rejects.toThrow();
+    expect(JSON.stringify(await call("admin05", "export"))).not.toMatch(
+      /Raka|warga03/,
+    );
+    for (const l of ["warga03", "rt01", "kader03", "puskesmas"]) {
+      await expect(call(l, "export")).rejects.toThrow();
+      await expect(call(l, "trash_list")).rejects.toThrow();
+    }
+    const trash = { id, note: "Duplikat" };
+    for (const l of ["warga03", "rt01"])
+      await expect(call(l, "trash", trash)).rejects.toThrow();
+    await expect(call("admin05", "trash", { id, note: " " })).rejects.toThrow();
+    await call("rt03", "trash", trash);
+    expect(await call("admin05", "export")).toHaveLength(0);
+    expect((await call("warga03")).inbox).toHaveLength(0);
+    await expect(call("puskesmas", "detail", { id })).rejects.toThrow();
+    await expect(call("rt03", "restore", { id })).rejects.toThrow();
+    await db.exec("select purge_trash()");
+    await call("admin05", "restore", { id });
+    expect((await call("warga03")).inbox).toHaveLength(2);
+    await call("kader03", "trash", trash);
+    await db.exec(
+      "update reports set deleted_at=now()-interval '31 days' where deleted_at is not null",
+    );
+    await expect(call("admin05", "restore", { id })).rejects.toThrow();
+    await db.exec("select purge_trash()");
+    expect((await db.query("select id from reports")).rows).toHaveLength(0);
   } finally {
     await db.close();
   }

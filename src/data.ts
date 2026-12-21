@@ -18,24 +18,22 @@ export async function api(action: string, payload: Record<string, any> = {}) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, payload }),
     });
+    if (r.status === 409) throw Error("Conflict");
     if (!r.ok) throw Error("Periksa akun atau data Anda.");
     return r.json();
   }
-  if (action === "signup") {
-    const r = await fetch("/api/signup", {
+  if (action === "signup" || action === "login") {
+    const r = await fetch("/api/" + action, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    if (!r.ok) throw Error("Pendaftaran gagal");
-    return;
-  }
-  if (action === "login") {
-    const { error } = await cloud.auth.signInWithPassword({
-      email: payload.login + "@akun.ktrcare.invalid",
-      password: payload.password,
-    });
-    if (error) throw Error("ID atau kata sandi salah.");
+    if (r.status === 409) throw Error("Conflict");
+    if (!r.ok) throw Error("Gagal");
+    if (action === "login") {
+      const { error } = await cloud.auth.setSession(await r.json());
+      if (error) throw error;
+    }
     return;
   }
   if (action === "logout") {
@@ -52,6 +50,14 @@ export async function api(action: string, payload: Record<string, any> = {}) {
     return;
   }
   const { data, error } = await cloud.rpc("ktr", { action, payload });
+  if (
+    error &&
+    action === "home" &&
+    (error.code === "P0002" || error.code === "PGRST301")
+  ) {
+    await cloud.auth.signOut({ scope: "local" });
+    throw Error("SessionEnded");
+  }
   if (error) throw Error("Data gagal diproses. Periksa koneksi dan hak akses.");
   return data;
 }
@@ -98,7 +104,7 @@ export const date = (s: string, time = true) =>
   }) + (time ? " WIB" : "");
 export type User = {
   id: string;
-  login: string;
+
   name: string;
   rt: number;
   category: string;

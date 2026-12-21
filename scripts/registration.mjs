@@ -1,12 +1,10 @@
 import { createHash } from "node:crypto";
 export const digest = (k) => createHash("sha256").update(k).digest("hex");
 export function validate(p) {
-  const { name, login, password, confirm, role, category, activation, rt } = p;
+  const { name, password, confirm, role, category, activation, rt } = p;
   if (
-    typeof login !== "string" ||
-    !/^[a-z0-9_-]{3,32}$/.test(login) ||
     typeof password !== "string" ||
-    password.length < 10 ||
+    password.length < 6 ||
     Buffer.byteLength(password) > 72 ||
     password !== confirm ||
     typeof name !== "string" ||
@@ -31,11 +29,24 @@ export function validate(p) {
   )
     throw Error();
   return {
-    handle: login,
-    fullname: name.trim(),
+    handle: crypto.randomUUID().replaceAll("-", ""),
+    fullname: cleanName(name),
     category_name: role ? "Petugas" : category,
     region: rt,
     requested: role || null,
     proof: role ? digest(activation.trim()) : null,
   };
+}
+
+export function cleanName(name) {
+  if (typeof name !== "string") throw Error();
+  const n = name.normalize("NFKC").trim().replace(/\s+/gu, " ");
+  if (n.length < 2 || n.length > 80) throw Error();
+  return n;
+}
+export function choose(rows, rt) {
+  if (rows.length > 1 && !rt) throw Error("RT_REQUIRED");
+  const user = rows.find((x) => !rt || x.rt === rt);
+  if (!user) throw Error();
+  return user;
 }

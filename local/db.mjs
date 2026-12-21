@@ -33,7 +33,9 @@ export async function open(path) {
       ),
     );
   }
-  await db.exec(readFileSync("supabase/migrations/004_realtime_filter.sql", "utf8"));
+  await db.exec(
+    readFileSync("supabase/migrations/005_accounts_trash.sql", "utf8"),
+  );
   const rpc = (id, action, payload = {}) =>
     db.transaction(async (t) => {
       await t.query("select set_config('app.uid',$1,true)", [id]);

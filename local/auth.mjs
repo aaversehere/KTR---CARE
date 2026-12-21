@@ -1,5 +1,10 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { validate, digest } from "../scripts/registration.mjs";
+import {
+  validate,
+  digest,
+  choose,
+  cleanName,
+} from "../scripts/registration.mjs";
 export async function setStaffKey(db, key) {
   if (!key || key.length < 16) throw Error("Kunci tidak valid");
   await db.query(
@@ -8,7 +13,11 @@ export async function setStaffKey(db, key) {
   );
 }
 export async function password(db, id, secret) {
-  if (typeof secret !== "string" || secret.length < 10 || secret.length > 72)
+  if (
+    typeof secret !== "string" ||
+    secret.length < 6 ||
+    Buffer.byteLength(secret) > 72
+  )
     throw Error();
   const salt = randomBytes(16).toString("hex");
   await db.query(
@@ -29,12 +38,15 @@ export async function signup(db, p) {
   });
 }
 export async function login(db, p) {
-  const user = (
-    await db.query(
-      "select * from profiles join credentials using(id) where login=$1",
-      [p.login],
-    )
-  ).rows[0];
+  const user = choose(
+    (
+      await db.query(
+        "select * from profiles join credentials using(id) where lower(name)=lower($1)",
+        [cleanName(p.name)],
+      )
+    ).rows,
+    p.rt,
+  );
   if (
     !user ||
     !timingSafeEqual(

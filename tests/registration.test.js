@@ -37,7 +37,7 @@ test("Signup uses server-only profile transaction without storing the raw activa
   expect(res.status).toHaveBeenCalledWith(201);
   expect(rpc).toHaveBeenCalledWith("register_profile", {
     uid: "uid",
-    handle: body.login,
+    handle: expect.stringMatching(/^[a-f0-9]{32}$/),
     fullname: body.name,
     category_name: "Petugas",
     region: 3,
@@ -56,7 +56,7 @@ test("Signup uses server-only profile transaction without storing the raw activa
     { name: "" },
     { rt: 8 },
     { activation: "" },
-    { login: "?" },
+    { password: "12345", confirm: "12345" },
   ]) {
     await signup({ ...req, body: { ...body, ...f } }, res);
     expect(res.status).toHaveBeenLastCalledWith(400);
