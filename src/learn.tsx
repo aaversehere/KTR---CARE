@@ -125,16 +125,18 @@ const quiz: [string, string[], number, string][] = [
   ],
 ];
 export function Learn({
+  first,
   h,
   refresh,
   say,
 }: {
+  first: boolean;
   h: Home;
   refresh: () => Promise<void>;
   say: (s: string) => void;
 }) {
   const [tab, T] = useState(0),
-    [lesson, L] = useState(-1),
+    [lesson, L] = useState(first ? 0 : -1),
     [n, N] = useState(0),
     [answer, A] = useState(-1),
     [score, S] = useState(0),

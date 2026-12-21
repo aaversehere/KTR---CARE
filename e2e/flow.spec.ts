@@ -5,12 +5,13 @@ async function capture(p: Page, i: number) {
   await p.waitForTimeout(400);
   await p.screenshot({ path: ".local/screen" + i + ".png" });
 }
-const password = "KataSandiUji9021";
+const password = "Sandi6";
 async function enter(page: Page, user: string) {
-  await page.locator("[name=login]").fill(user);
+  await page.locator("[name=name]").fill(user);
   await page.locator("[name=password]").fill(password);
   await btn(page, "Masuk ke KTR Care").click();
   await expect(btn(page, "Beranda")).toBeVisible();
+  if (user !== "koordinator") await btn(page, "Lanjut ke Beranda").click();
 }
 async function register(page: Page, user: string, staff = false) {
   await page.goto("/");
@@ -20,10 +21,7 @@ async function register(page: Page, user: string, staff = false) {
     await btn(page, "Petugas").click();
     await page.locator("[name=activation]").fill(process.env.TEST_INVITE!);
   }
-  await page
-    .locator("[name=name]")
-    .fill(staff ? "Petugas Pengujian" : "Warga Pengujian");
-  await page.locator("[name=login]").fill(user);
+  await page.locator("[name=name]").fill(user);
   await page.locator("[name=password]").fill(password);
   await page.locator("[name=confirm]").fill(password);
   await btn(page, "Buat akun").click();
@@ -79,6 +77,25 @@ test("Pendaftaran dan pelaporan antar sesi", async ({ page, browser }) => {
   await btn(page, "Riwayat").click();
   await expect(page.locator(".row").first()).toContainText("Selesai");
   await capture(page, 5);
+
+  await btn(admin, "Hapus laporan").click();
+  await admin.locator("[name=reason]").fill("Duplikat");
+  await btn(admin, "Pindahkan ke Sampah").click();
+  await expect(page.locator(".row")).toHaveCount(0);
+  await btn(admin, "Sampah").click();
+  await btn(admin, "Pulihkan").click();
+  await expect(page.locator(".row")).toHaveCount(1);
+  await btn(admin, "Unduh Excel").click();
+  for (const [label, file] of [
+    ["Unduh semua laporan", "all"],
+    ["Unduh sesuai filter", "filtered"],
+  ]) {
+    if (file === "filtered")
+      await admin.getByLabel("Filter RT").selectOption("3");
+    const download = admin.waitForEvent("download", { timeout: 8000 });
+    await btn(admin, label).click();
+    await (await download).saveAs(".local/" + file + ".xlsx");
+  }
   await admin.close();
 });
 test("Edukasi dan kuis", async ({ page }) => {
@@ -129,7 +146,7 @@ test("Lima video bernarasi", async ({ page }) => {
   }
 });
 
-test("Menolak ID ganda dan memulihkan akses dengan sandi baru", async ({
+test("Menolak nama ganda pada RT yang sama dan memulihkan akses dengan sandi baru", async ({
   page,
 }) => {
   await register(page, "pengguna_baru");
@@ -141,17 +158,36 @@ test("Menolak ID ganda dan memulihkan akses dengan sandi baru", async ({
   await expect(page.getByText("Perubahan berhasil disimpan.")).toBeVisible();
   await btn(page, "Keluar").click();
   await page.locator("[name=name]").fill("Pendaftar");
-  await page.locator("[name=login]").fill("pengguna_baru");
+  await page.locator("[name=name]").fill("pengguna_baru");
   await page.locator("[name=password]").fill(password);
   await page.locator("[name=confirm]").fill(password);
   await btn(page, "Buat akun").click();
-  await expect(page.getByRole("alert")).toContainText("Pendaftaran gagal");
+  await expect(page.getByRole("alert")).toContainText("Nama sudah dipakai");
   await btn(page, "Masuk").click();
-  await page.locator("[name=login]").fill("pengguna_baru");
+  await page.locator("[name=name]").fill("pengguna_baru");
   await page.locator("[name=password]").fill(password);
   await btn(page, "Masuk ke KTR Care").click();
   await expect(page.getByRole("alert")).toContainText("Tidak bisa masuk");
   await page.locator("[name=password]").fill(next);
   await btn(page, "Masuk ke KTR Care").click();
   await expect(btn(page, "Beranda")).toBeVisible();
+});
+
+test("Ajakan berhenti setelah modul pertama", async ({ page }) => {
+  await register(page, "Pelajar");
+  const masuk = async () => {
+    await btn(page, "Profil").click();
+    await btn(page, "Keluar").click();
+    await btn(page, "Masuk").click();
+    await page.locator("[name=name]").fill("pelajar");
+    await page.locator("[name=password]").fill(password);
+    await btn(page, "Masuk ke KTR Care").click();
+  };
+  await masuk();
+  await btn(page, "Mulai Belajar").click();
+  await btn(page, "Tandai selesai").click();
+  await expect(page.getByText(/1 dari 4 modul/)).toBeVisible();
+  await masuk();
+  await expect(btn(page, "Beranda")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });

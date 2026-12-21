@@ -1,3 +1,4 @@
+import { AdminTools, TrashAction, Welcome } from "./Tools";
 import { Login, brand as logo } from "./Login";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
@@ -94,7 +95,7 @@ function Rows({
     </>
   );
 }
-function Dashboard({ h, go, list }: { h: Home; go: Go; list: boolean }) {
+function Dashboard({ h, go, list, refresh, say }: Props & { list: boolean }) {
   const u = h.user,
     staff = !!u.role,
     [region, R] = useState(0),
@@ -178,6 +179,12 @@ function Dashboard({ h, go, list }: { h: Home; go: Go; list: boolean }) {
           </select>
         </div>
       </div>
+      {u.role === "Admin" && (
+        <AdminTools
+          {...{ region, status, refresh, say, query }}
+          version={h.reports.map((x) => x.id).join()}
+        />
+      )}
       {!list && (
         <>
           <div className="stats">
@@ -378,6 +385,11 @@ function View({ id, h, go, refresh, say }: Props & { id: string }) {
   const u = h.user;
   async function load() {
     try {
+      if (!h.reports.some((a) => a.id === id)) {
+        D(undefined);
+        go(h.user.role ? "Laporan" : "Riwayat");
+        return;
+      }
       D(await api("detail", { id }));
       await refresh();
     } catch {
@@ -479,6 +491,9 @@ function View({ id, h, go, refresh, say }: Props & { id: string }) {
               </button>
             </form>
           )}
+          {u.role && (
+            <TrashAction {...{ id, refresh, say, go }} code={d.code} />
+          )}
         </>
       )}
     </div>
@@ -507,7 +522,7 @@ function Profile({ h, say, go }: Props) {
       <section className="card">
         <h2>{u.name}</h2>
         <p>
-          {u.login} · {u.role || u.category} · {rt(u.rt)} RW 05
+          {u.role || u.category} · {rt(u.rt)} RW 05
         </p>
         <button onClick={() => go("Keluar")}>
           <LogOut />
@@ -521,7 +536,7 @@ function Profile({ h, say, go }: Props) {
             <input
               type="password"
               name="password"
-              minLength={10}
+              minLength={6}
               maxLength={72}
               autoComplete="new-password"
               required
@@ -532,7 +547,7 @@ function Profile({ h, say, go }: Props) {
             <input
               type="password"
               name="confirm"
-              minLength={10}
+              minLength={6}
               maxLength={72}
               autoComplete="new-password"
               required
@@ -545,6 +560,8 @@ function Profile({ h, say, go }: Props) {
   );
 }
 function App() {
+  const [welcome, W] = useState(false),
+    [firstLesson, first] = useState(false);
   const [h, H] = useState<Home>(),
     [page, P] = useState("Beranda"),
     [toast, T] = useState(""),
@@ -584,7 +601,14 @@ function App() {
       last.current = newest;
       H(a);
       F(false);
-    } catch {
+    } catch (e) {
+      if (e instanceof Error && e.message === "SessionEnded") {
+        H(undefined);
+        P("Beranda");
+        W(false);
+        last.current = null;
+        return;
+      }
       F(true);
     } finally {
       L(false);
@@ -607,6 +631,7 @@ function App() {
     return (
       <Login
         start={(a) => {
+          W(!a.user.role && !a.done.includes(0));
           last.current = a.inbox[0]?.id || 0;
           F(false);
           H(a);
@@ -623,6 +648,8 @@ function App() {
     ? [ChartColumn, ClipboardList, Bell, UserRound]
     : [House, BookOpen, Plus, History, UserRound];
   async function go(s: string) {
+    first(false);
+    W(false);
     if (s === "Keluar") {
       generation.current++;
       await api("logout");
@@ -638,6 +665,17 @@ function App() {
   const props = { h, go, refresh, say: T };
   return (
     <div className={staff ? "app staff" : "app"}>
+      {welcome && !h.done.includes(0) && (
+        <Welcome
+          close={() => W(false)}
+          learn={() => {
+            W(false);
+            first(true);
+            P("Edukasi");
+            window.scrollTo(0, 0);
+          }}
+        />
+      )}
       <aside>
         {logo}
         <small>{staff ? "RUANG PETUGAS" : "MENU UTAMA"}</small>
@@ -709,7 +747,7 @@ function App() {
           ) : page === "Lapor" ? (
             <Submit {...props} />
           ) : page === "Edukasi" ? (
-            <Learn {...props} />
+            <Learn {...props} first={firstLesson} />
           ) : page === "Profil" ? (
             <Profile {...props} />
           ) : page === "Notifikasi" ? (

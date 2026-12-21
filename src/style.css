@@ -892,3 +892,91 @@ header .logo {
     gap: 5px;
   }
 }
+
+.invitation {
+  margin: auto;
+  border: 0;
+  padding: 0;
+  border-radius: 24px;
+  max-width: min(92vw, 420px);
+  color: #062d65;
+  text-align: center;
+  background: #fff;
+}
+.invitation::backdrop {
+  background: #062d6588;
+  backdrop-filter: blur(4px);
+}
+.invitation img {
+  background: #eaf6ff;
+  width: 100%;
+  height: 160px;
+  object-fit: contain;
+}
+.invitation section {
+  padding: 24px;
+}
+.invitation button {
+  width: 100%;
+  justify-content: center;
+  margin-top: 12px;
+}
+.invitation p,
+.admin-tools p {
+  margin: 8px 0 16px;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.actions button,
+.danger,
+.admin-tools article button,
+.invitation button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.actions button:not(.primary, .danger),
+.admin-tools article button,
+.invitation button:not(.primary) {
+  background: #eaf6ff;
+  color: #062d65;
+}
+button.danger {
+  color: #ab2436;
+  background: #ffedf0;
+}
+.admin-tools article {
+  border-top: 1px solid #dae7f0;
+  padding: 15px 0;
+  overflow-wrap: anywhere;
+}
+.admin-tools article button {
+  margin-top: 10px;
+}
+.admin-tools .card {
+  margin-bottom: 16px;
+  min-width: 0;
+}
+.range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.range label,
+.range input,
+.admin-tools select {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 480px) {
+  .range {
+    grid-template-columns: 1fr;
+  }
+}
