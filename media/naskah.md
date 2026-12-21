@@ -55,9 +55,9 @@ Petugas menerima pemberitahuan, memeriksa laporan, lalu mencatat tindak lanjut. 
 ## Cara Menggunakan KTR Care dan Melaporkan Pelanggaran
 Melihat pelanggaran di sekitar kita? Buka KTR Care dari ponsel. Jika baru pertama kali menggunakan aplikasi, ketuk Daftar Akun dan pilih Warga.
 
-Isi nama, kategori, dan RT asal. Buat ID pengguna yang unik dan kata sandi yang kuat. Ulangi kata sandi, lalu kirim pendaftaran.
+Isi nama, kategori, dan RT asal. Gunakan nama lengkap dan sandi minimal enam karakter. Ulangi kata sandi, lalu kirim pendaftaran.
 
-Setelah berhasil, ketuk Masuk. Gunakan ID dan sandi yang baru dibuat. Di beranda, pilih tombol Buat laporan atau menu Lapor.
+Setelah berhasil, ketuk Masuk. Masukkan nama lengkap dan sandi. Pilih RT jika diminta. Di beranda, pilih tombol Buat laporan atau menu Lapor.
 
 Periksa RT tempat kejadian. Pilih jenis pelanggaran, tulis lokasi, lalu jelaskan apa yang Anda lihat. Hindari menyebut nama atau ciri pribadi orang lain.
 

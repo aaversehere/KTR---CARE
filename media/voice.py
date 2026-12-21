@@ -16,7 +16,7 @@ for i, section in enumerate(Path("media/naskah.md").read_text("utf8").split("## 
         if not line.strip():
             continue
         file = f".local/voice/{i}-{j}.wav"
-        if Path(file).exists():
+        if Path(file).exists() and not (os.getenv("RECORD_GUIDE") and i == 4 and j in (2, 4)):
             continue
         line = (
             line.replace("KTR Care", "ka te er ker")
