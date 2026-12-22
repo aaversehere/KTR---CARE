@@ -84,6 +84,18 @@ export function listen(refresh: () => void) {
     if (channel) cloud?.removeChannel(channel);
   };
 }
+export const settings = [
+  "Fasilitas pelayanan kesehatan",
+  "Tempat proses belajar mengajar",
+  "Tempat bermain anak",
+  "Tempat ibadah",
+  "Transportasi umum",
+  "Tempat kerja",
+  "Tempat umum",
+  "Tempat lain yang ditetapkan",
+];
+export const settingName = (id: number) =>
+  settings[id - 1] ?? "Belum dikategorikan";
 export const kinds = [
   "Merokok di area umum atau fasilitas bersama",
   "Penggunaan vape oleh remaja",
@@ -115,6 +127,7 @@ export type Report = {
   id: string;
   rt: number;
   kind: number;
+  setting: number;
   status: number;
   code: string;
   mine: boolean;
@@ -141,4 +154,5 @@ export type Home = {
   }[];
   done: number[];
   scores: number[];
+  lastQuiz: number[];
 };

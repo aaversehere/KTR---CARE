@@ -10,3 +10,7 @@ media/
 local/
 e2e/
 tests/
+supabase/
+scripts/reset-legacy.sql
+scripts/local-cutover.mjs
+docs/

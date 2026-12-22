@@ -1,6 +1,16 @@
-# Produksi film KTR Care
+# Studio edukasi KTR Care
 
-Gunakan Windows, Python 3.11 x64, driver OpenGL 3.3 dan font Arial Bold. Instal dependensi aplikasi dengan npm ci. Jalankan perintah berikut dari akar repositori dalam lingkungan virtual Python.
+Versi aktif memakai aset di media/studio. File scenes.txt memuat topik, judul panel, dan kalimat narasi. Tiap baris menghasilkan satu adegan. Enam tangkapan layar tutorial berasal dari pengujian Playwright dengan akun fiktif. Logo STIKep PPNI diberikan oleh pemilik proyek. Dokter, latar klinik, dan ilustrasi panel dibuat dengan ImageGen. Gunakan aset sesuai izin pemilik.
+
+1. Siapkan model Piper seperti di bagian bawah. Pasang piper-tts 1.9.2, onnx, numpy dan onnxruntime di lingkungan Python 3.11 lokal.
+2. Jalankan `python media/studio/speech.py` dari akar proyek. Proses ini mengekstrak durasi fonem dari model suara, membuat trek musik dan narasi, serta menyusun takarir di .local/studio.
+3. Jalankan `node media/studio/render.mjs` untuk semua materi atau tambahkan nomor materi, misalnya 5. Tambahkan --preview untuk memeriksa poster saja. Gambar mulut mengikuti fonem dan kedipan mengikuti waktu. Tiga pose berganti pada batas adegan. Ekspor 30 fps dari 15 gambar per detik.
+4. Tinjau hasil kedua rasio. Salin MP4 dan PNG dari wide ke public/video dan dari portrait ke public/video/portrait. Salin VTT dari .local/studio ke public/video. Nomor file mengikuti urutan modul video. Jika durasi berubah, perbarui juga nilai ekspektasi di tests/media.mjs dan e2e/flow.spec.ts.
+5. Jalankan `node tests/media.mjs --both`, `npm run build`, dan `npm run e2e` sebelum rilis.
+
+## Arsip alur produksi Blender terdahulu
+
+Skrip lama menimpa berkas horizontal dan tidak dipakai untuk rilis aktif. Gunakan Windows, Python 3.11 x64, driver OpenGL 3.3 dan font Arial Bold. Instal dependensi aplikasi dengan npm ci. Jalankan perintah berikut dari akar repositori dalam lingkungan virtual Python.
 
 ```powershell
 python -m pip install -r media/requirements.txt

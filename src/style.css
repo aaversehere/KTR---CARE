@@ -980,3 +980,73 @@ button.danger {
     grid-template-columns: 1fr;
   }
 }
+
+.settingsChart > button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  gap: 5px 12px;
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #164640;
+  border-radius: 10px;
+}
+.settingsChart > button:hover,
+.settingsChart > button[aria-pressed="true"] {
+  background: #e5f7f3;
+  border-color: #128477;
+}
+.settingsChart .rail {
+  grid-column: 1/-1;
+  height: 7px;
+  background: #e2ebe9;
+  border-radius: 9px;
+}
+.settingsChart .rail span {
+  display: block;
+  height: 100%;
+  background: #128477;
+  border-radius: 9px;
+}
+.settingsChart [aria-pressed="true"] .rail span {
+  background: #054840;
+}
+
+.references {
+  display: grid;
+  gap: 0.6rem;
+}
+.references a {
+  display: block;
+  color: #08695c;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.reaction {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #126454;
+}
+.learn video.portrait {
+  aspect-ratio: 9/16;
+  width: min(100%, 43.875svh);
+  align-self: center;
+  object-fit: cover;
+  background: #101c1b;
+}
+.learn video:fullscreen {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+.learn video::cue {
+  background: rgba(5, 28, 40, 0.85);
+  color: white;
+  font-family: Arial, sans-serif;
+}

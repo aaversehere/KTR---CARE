@@ -63,15 +63,23 @@ test("Hak akses, privasi anonim, notifikasi dan progres", async () => {
       body = {
         id,
         kind: 0,
+        setting: 2,
         rt: 3,
         place: "Lokasi privat",
         story: "Kronologi privat",
         anonymous: true,
       };
+    await expect(
+      call("warga03", "create", { ...body, setting: 9 }),
+    ).rejects.toThrow();
+    await expect(
+      call("warga03", "create", { ...body, setting: null }),
+    ).rejects.toThrow();
     const code = await call("warga03", "create", body);
     expect(await call("warga03", "create", body)).toBe(code);
     const feed = await call("warga01");
     expect(feed.reports).toHaveLength(1);
+    expect(feed.reports[0].setting).toBe(2);
     expect(JSON.stringify(feed)).not.toMatch(/Raka|privat|warga03/);
     for (const l of ["warga01", "rt01"])
       await expect(call(l, "detail", { id })).rejects.toThrow();
@@ -97,7 +105,14 @@ test("Hak akses, privasi anonim, notifikasi dan progres", async () => {
     );
     expect((await call("warga03")).inbox).toHaveLength(2);
     await call("warga03", "lesson", { lesson: 1 });
-    await call("warga03", "quiz", { score: 90 });
+    const attempt = {
+      score: 90,
+      id: crypto.randomUUID(),
+      questions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    };
+    await call("warga03", "quiz", attempt);
+    await call("warga03", "quiz", attempt);
+    expect((await call("warga03")).lastQuiz).toEqual(attempt.questions);
     expect((await call("warga03")).scores).toEqual([90]);
     await expect(
       db.transaction(async (t) =>

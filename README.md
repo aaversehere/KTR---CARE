@@ -23,7 +23,7 @@ Gunakan Node 24. Jalankan npm ci dan npm run dev, lalu buka http://127.0.0.1:417
 
 ## Konfigurasi Supabase dan Vercel
 
-1. Gunakan proyek Supabase baru. Jalankan seluruh migrasi di supabase/migrations secara berurutan sampai 006_schedule.sql. Periksa publikasi supabase_realtime untuk tabel updates. Jangan impor akun atau data latihan terdahulu.
+1. Gunakan proyek Supabase baru. Jalankan seluruh migrasi di supabase/migrations secara berurutan sampai 007_settings_quiz.sql. Periksa publikasi supabase_realtime untuk tabel updates. Jangan impor akun atau data latihan terdahulu.
 2. Aktifkan autentikasi sandi dan nonaktifkan pendaftaran Auth publik langsung. Pendaftaran mandiri aplikasi melewati POST /api/signup. Fungsi server memeriksa input dan membuat pengguna Auth dengan alamat internal acak. Alamat ini tidak digunakan untuk email. Pembuatan profil, penugasan, dan validasi kunci berada dalam satu transaksi register_profile yang hanya dapat dipanggil service_role. Jika koneksi putus di antara pembuatan Auth dan profil, periksa akun tanpa profil secara privat sebelum mencoba ulang.
 3. Isi .env.local dan pengaturan Production di Vercel sesuai .env.example. VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY adalah URL proyek dan kunci publik. SUPABASE_SERVICE_ROLE_KEY hanya untuk fungsi server dan pemilik sistem. Jangan menaruh kunci privat pada variabel berawalan VITE_. VITE_VIDEO_URL opsional untuk bucket publik khusus video. Secara default gunakan /video.
 4. Jalankan npm run build dan deploy Vite beserta fungsi api melalui Vercel. Tanpa konfigurasi Supabase, build publik menampilkan pemberitahuan layanan belum tersedia. Jangan menetapkan VITE_LOCAL pada proyek publik.
@@ -49,3 +49,9 @@ Untuk pemulihan, verifikasi identitas secara langsung. Jalankan npm run owner --
 - [WHO tentang tembakau dan nikotin](https://www.who.int/en/news-room/fact-sheets/detail/tobacco/)
 - [Kementerian Kesehatan mengenai paparan asap pada anak](https://keslan.kemkes.go.id/view_artikel/479/sayangi-anak-anda-hati-hati-bahaya-merokok)
 
+
+## Pembaruan tatanan dan kuis
+
+Jalankan migrasi 007 sebelum memakai formulir baru. Kolom setting berisi kode 1–8 sesuai urutan tetap di src/data.ts. Kolom kind tetap memakai kode 0–4. ID soal disimpan berdasarkan urutan di src/quiz.ts sehingga urutan bank harus dipertahankan. Pengosongan data lama merupakan langkah terpisah satu kali, tidak dijalankan saat aplikasi dimulai. Jangan menjalankan skrip pengosongan pada instalasi lain.
+
+Video horizontal di public/video/1.mp4 sampai 5.mp4 tetap aktif sampai tersedia kelima versi vertikal dan poster di public/video/portrait dengan nama dasar sama. Kedua versi memakai narasi, durasi, dan takarir yang sama. Bila memakai VITE_VIDEO_URL, unggah juga subfolder portrait ke sumber video tersebut. Jalankan node tests/media.mjs --both untuk memeriksa kedua format sebelum membangun ulang aplikasi. Periksa di HP bahwa wajah dan langkah tutorial tetap terbaca saat layar penuh.

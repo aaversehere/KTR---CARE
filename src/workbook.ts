@@ -1,10 +1,11 @@
 import { strToU8, zipSync } from "fflate";
-import { kinds, states, rt, rts, date } from "./data";
+import { settingName, kinds, states, rt, rts, date } from "./data";
 type Entry = {
   code: string;
   created: string;
   rt: number;
   kind: number;
+  setting: number;
   place: string;
   status: number;
   history: null | Array<{ status: number; created: string; note: string }>;
@@ -85,6 +86,7 @@ export function workbook(rows: Entry[]) {
         "Tanggal (WIB)",
         "RT",
         "Lokasi",
+        "Tatanan KTR",
         "Jenis pelanggaran",
         "Status",
         "Selesai (WIB)",
@@ -95,12 +97,13 @@ export function workbook(rows: Entry[]) {
           date(r.created),
           rt(r.rt),
           r.place,
+          settingName(r.setting),
           kinds[r.kind],
           states[r.status],
           r.history?.find((h) => h.status === 2)?.created,
         ])
         .map((row) =>
-          row.map((x, i) => (i === 6 ? (x ? date(x) : "") : x || "")),
+          row.map((x, i) => (i === 7 ? (x ? date(x) : "") : x || "")),
         ),
     ],
     [["Wilayah", ...states, "Total"], ...byRT],
@@ -120,7 +123,7 @@ export function workbook(rows: Entry[]) {
   ];
   const widths = [
     [32, 18],
-    [26, 28, 12, 38, 56, 18, 28],
+    [26, 28, 12, 38, 36, 56, 18, 28],
     [18, 18, 18, 18, 15],
     [26, 12, 28, 18, 80],
     [95],

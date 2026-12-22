@@ -1,3 +1,4 @@
+import { quiz } from "../src/quiz";
 import { test, expect, type Page } from "@playwright/test";
 const btn = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true }).first();
@@ -29,9 +30,13 @@ async function register(page: Page, user: string, staff = false) {
   if (user === "pendaftar") await capture(page, 1);
   await enter(page, user);
 }
-test("Pendaftaran dan pelaporan antar sesi", async ({ page, browser }) => {
+test("Pendaftaran dan pelaporan antar sesi", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
   const admin = await browser.newPage({
-    baseURL: "http://127.0.0.1:4197",
+    baseURL,
     viewport: { width: 1380, height: 900 },
   });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -45,6 +50,7 @@ test("Pendaftaran dan pelaporan antar sesi", async ({ page, browser }) => {
   await page.screenshot({ path: ".local/warga.png", fullPage: true });
   await capture(page, 2);
   await btn(page, "Lapor").click();
+  await page.locator("[name=setting]").selectOption("3");
   await page.locator("[name=kind]").selectOption("0");
   await capture(page, 3);
   await page.locator("[name=place]").fill("Sekitar pos ronda");
@@ -59,8 +65,22 @@ test("Pendaftaran dan pelaporan antar sesi", async ({ page, browser }) => {
   await expect(btn(admin, "Notifikasi 1")).toBeVisible({ timeout: 5000 });
   console.log("Notifikasi", Date.now() - start);
   await expect(admin.locator(".s0 strong")).toHaveText("1");
+  const category = admin.getByRole("button", { name: /^Tempat bermain anak/ });
+  await category.click();
+  await expect(category).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    admin.getByText("Laporan per RT · Tempat bermain anak"),
+  ).toBeVisible();
+  await expect(admin.getByText(/Laporan terbanyak di RT 01/)).toBeVisible();
+  await admin
+    .locator(".settingsChart")
+    .getByRole("button", { name: /Tempat kerja/ })
+    .click();
+  await expect(admin.locator(".s0 strong")).toHaveText("0");
+  await btn(admin, "Reset").click();
+  await expect(admin.locator(".s0 strong")).toHaveText("1");
   await admin.waitForTimeout(1200);
-  await admin.screenshot({ path: ".local/dashboard.png" });
+  await admin.screenshot({ path: ".local/dashboard.png", fullPage: true });
   await btn(admin, "Notifikasi 1").click();
   await admin.getByText("Lihat detail laporan").first().click();
   await expect(admin.getByText("Pelapor · Anonim")).toBeVisible();
@@ -101,13 +121,25 @@ test("Pendaftaran dan pelaporan antar sesi", async ({ page, browser }) => {
 test("Edukasi dan kuis", async ({ page }) => {
   await register(page, "pembaca");
   await btn(page, "Edukasi").click();
+  for (let i = 0; i < 4; i++) {
+    await page.locator(".learn button").nth(i).click();
+    await expect(page.locator(".references a")).toHaveCount(i === 0 ? 4 : 3);
+    await btn(page, "Semua modul").click();
+  }
   await btn(page, "Kuis").click();
-  for (let i of [1, 0, 2, 1, 2, 0, 1, 2, 1, 0]) {
-    await page.locator(".choice").nth(i).click();
+  const first = new Set();
+  for (let n = 0; n < 10; n++) {
+    const prompt = await page.locator(".narrow h2").innerText();
+    first.add(prompt);
+    const question = quiz.find((q) => q[0] === prompt)!;
+    await btn(page, question[1][question[2]]).click();
     await expect(page.getByText("Tepat!", { exact: true })).toBeVisible();
     await page.locator(".narrow .primary").click();
   }
   await expect(page.getByText("Nilai Anda 100/100")).toBeVisible();
+  await expect(page.getByText(/Duta KTR/)).toBeVisible();
+  await btn(page, "Ulangi kuis").click();
+  expect(first.has(await page.locator(".narrow h2").innerText())).toBe(false);
 });
 test("Lima video bernarasi", async ({ page }) => {
   await register(page, "penonton");
@@ -129,7 +161,7 @@ test("Lima video bernarasi", async ({ page }) => {
           return e.duration;
         }),
       ),
-    ).toBe([90, 120, 105, 120, 90][i]);
+    ).toBe([38, 39, 35, 37, 44][i]);
     expect(
       await v.evaluate((e: HTMLVideoElement) => e.paused && e.controls),
     ).toBe(true);
@@ -190,4 +222,30 @@ test("Ajakan berhenti setelah modul pertama", async ({ page }) => {
   await masuk();
   await expect(btn(page, "Beranda")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("Video vertikal untuk HP", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await register(page, "Penonton HP");
+  await btn(page, "Edukasi").click();
+  await btn(page, "Video").click();
+  const v = page.locator("video").first();
+  await expect
+    .poll(() => v.evaluate((video: HTMLVideoElement) => video.videoHeight))
+    .toBe(1920);
+  await expect(v).toHaveAttribute("poster", "/video/portrait/1.png");
+  await expect(v.locator("track")).toHaveAttribute("default", "");
+  await expect
+    .poll(() => v.evaluate((video: HTMLVideoElement) => video.currentSrc))
+    .toContain("/portrait/1.mp4");
+  await v.evaluate((el: HTMLVideoElement) => {
+    el.currentTime = 4;
+  });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect
+    .poll(() => v.evaluate((el: HTMLVideoElement) => el.videoWidth))
+    .toBe(1920);
+  await expect
+    .poll(() => v.evaluate((el: HTMLVideoElement) => el.currentTime))
+    .toBeCloseTo(4, 0);
 });

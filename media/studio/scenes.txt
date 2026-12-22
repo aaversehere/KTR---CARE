@@ -1,0 +1,39 @@
+# Mengenal Kawasan Tanpa Rokok
+0|Kawasan Tanpa Rokok|Pernah melihat tanda rokok dicoret? Itu tanda Kawasan Tanpa Rokok, atau KTR.
+1|Belajar dengan nyaman|Di sekolah, anak berhak belajar tanpa menghirup asap rokok.
+2|Dalam perjalanan|Aturan ini juga berlaku di angkutan umum, seperti bus dan angkot.
+0|Aturan di Bandung|Di Bandung, fasilitas kesehatan, tempat bermain anak, dan tempat ibadah juga termasuk KTR.
+1|Kenali tempatnya|Begitu pula fasilitas olahraga, tempat kerja, tempat umum, dan tempat lain yang ditetapkan.
+8|Saling mengingatkan|Jika situasinya aman, ingatkan dengan sopan. Bila perlu, minta bantuan petugas.
+
+# Bahaya Rokok dan Vape
+3|Rokok dan vape|Rokok dibakar, sedangkan vape memanaskan cairan. Keduanya berisiko bagi kesehatan.
+4|Dampak pada paru|Asap rokok dapat merusak paru-paru dan meningkatkan risiko kanker.
+5|Jantung dan pembuluh darah|Merokok juga bisa merusak pembuluh darah dan meningkatkan risiko penyakit jantung.
+3|Di balik aroma vape|Aerosol vape bukan sekadar uap air. Di dalamnya bisa ada nikotin dan zat berbahaya.
+4|Bahaya nikotin|Nikotin bisa membuat kita ketergantungan. Itu sebabnya berhenti terasa sulit.
+8|Dukungan untuk berhenti|Ingin berhenti? Ajak keluarga mendukungmu dan konsultasikan dengan petugas puskesmas.
+
+# Bahaya Perokok Pasif
+6|Asap di ruang keluarga|Bayangkan seseorang merokok di ruang keluarga. Ke mana asapnya pergi?
+7|Siapa perokok pasif?|Orang lain yang ikut menghirup asapnya disebut perokok pasif.
+4|Lindungi pernapasan anak|Pada anak, asap rokok bisa memicu serangan asma dan meningkatkan risiko infeksi pernapasan.
+6|Jendela saja tak cukup|Membuka jendela atau menyalakan kipas tidak menghilangkan seluruh risiko paparan.
+0|Rumah dan mobil bebas asap|Sepakati bersama, tidak ada yang merokok di dalam rumah maupun mobil.
+7|Mulai dari keluarga|Beri tahu tamu dengan ramah. Yuk, jaga udara yang kita hirup bersama!
+
+# RW 05 Bebas Asap Rokok
+8|Gerakan warga RW 05|Di RW nol lima, kita bisa saling membantu menjaga lingkungan bebas asap rokok.
+0|Pasang tanda yang jelas|Pastikan tanda larangan merokok mudah terlihat di area bersama.
+7|Peran keluarga dan kader|Kader bisa mengajak keluarga menyepakati aturan rumah bebas asap.
+8|Tegur dengan santun|Jika aman, coba katakan, permisi Pak, boleh minta tolong rokoknya dimatikan?
+11|Utamakan keselamatan|Jika situasinya memanas, menjauhlah. Mintalah bantuan petugas atau gunakan KTR Care.
+14|Pantau tindak lanjut|Pantau laporan lewat menu Riwayat. Mari jaga udara bersih mulai dari lingkungan kita.
+
+# Panduan KTR Care
+9|Daftar sebagai warga|Buka KTR Care. Pilih Daftar Akun, lalu Warga. Isi data diri dan buat kata sandi.
+10|Masuk ke aplikasi|Pilih Masuk. Ketik nama lengkap dan kata sandi. Pilih RT jika diminta.
+11|Buat laporan|Di beranda, tekan Buat laporan, atau pilih Lapor di bagian bawah layar.
+12|Lokasi dan tindakan|Pilih RT kejadian, tatanan KTR, dan jenis pelanggaran. Tulis lokasi dan kronologi tanpa nama pribadi.
+13|Kirim secara anonim|Bila perlu, centang anonim. Petugas tertentu tetap dapat melihat identitasmu. Tekan Kirim laporan.
+14|Periksa riwayat|Simpan nomor laporan. Buka Riwayat untuk melihat status dan tindak lanjut petugas.

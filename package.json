@@ -7,7 +7,7 @@
     "dev": "node local/server.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "film": "python media/voice.py && python media/encode.py",
+    "film": "python media/studio/speech.py && node media/studio/render.mjs",
     "test": "vitest run tests/",
     "e2e": "playwright test",
     "owner": "node scripts/owner.mjs"

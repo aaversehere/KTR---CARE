@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Trash2, FileSpreadsheet, BookOpen, Undo2 } from "lucide-react";
-import { api, date, rt, kinds, states } from "./data";
+import { api, date, rt, settingName, kinds, states } from "./data";
 type Actions = { say: (s: string) => void; refresh: () => Promise<void> };
 export function Welcome({
   close,
@@ -91,12 +91,14 @@ type Bin = {
   id: string;
   code: string;
   kind: number;
+  setting: number;
   rt: number;
   reason: string;
   by: string;
   expires: string;
 };
 export function AdminTools({
+  setting,
   region,
   status,
   query,
@@ -104,6 +106,7 @@ export function AdminTools({
   refresh,
   say,
 }: Actions & {
+  setting: number;
   region: number;
   status: number;
   query: string;
@@ -144,7 +147,8 @@ export function AdminTools({
             .slice(0, 10);
           return (
             all ||
-            ((!region || region === r.rt) &&
+            ((!setting || setting === r.setting) &&
+              (!region || region === r.rt) &&
               (status < 0 || status === r.status) &&
               (kind < 0 || kind === r.kind) &&
               day >= start &&
@@ -181,6 +185,7 @@ export function AdminTools({
           <h3>Rekap laporan RW 05</h3>
           <p>
             {region ? rt(region) : "Semua RT"} ·{" "}
+            {setting ? settingName(setting) : "Semua tatanan"} ·{" "}
             {states[status] || "Semua status"} · Tanggal laporan (WIB)
           </p>
           <div className="range">
@@ -241,7 +246,9 @@ export function AdminTools({
               <strong>
                 {r.code} · {rt(r.rt)}
               </strong>
-              <p>{kinds[r.kind]}</p>
+              <p>
+                {settingName(r.setting)} · {kinds[r.kind]}
+              </p>
               <p>
                 {r.by} — {r.reason}
               </p>

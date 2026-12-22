@@ -39,6 +39,8 @@ import {
   available,
   listen,
   kinds,
+  settings,
+  settingName,
   states,
   rts,
   rt,
@@ -84,6 +86,7 @@ function Rows({
           <span className="rt">{rt(a.rt)}</span>
           <div>
             <b>{kinds[a.kind]}</b>
+            <small>{settingName(a.setting)}</small>
             <p>
               {date(a.created, false)} · {a.mine ? "Saya" : a.label}
             </p>
@@ -98,19 +101,26 @@ function Rows({
 function Dashboard({ h, go, list, refresh, say }: Props & { list: boolean }) {
   const u = h.user,
     staff = !!u.role,
+    [setting, pickSetting] = useState(0),
     [region, R] = useState(0),
     [status, S] = useState(-1),
     [query, Q] = useState("");
-  const items = h.reports.filter(
+  const filtered = h.reports.filter(
     (a) =>
       (!list || staff || a.mine) &&
       (!region || a.rt === region) &&
       (status < 0 || a.status === status) &&
       a.code.toLowerCase().includes(query.toLowerCase()),
   );
+  const items = filtered.filter((a) => !setting || a.setting === setting);
   const areas = rts.filter(
     (i) => (!u.area || i === u.area) && (!region || i === region),
   );
+  const byArea = areas.map((id) => ({
+    id,
+    count: items.filter((r) => r.rt === id).length,
+  }));
+  const peak = Math.max(0, ...byArea.map((a) => a.count));
   const counts = states.map(
     (_, i) => items.filter((a) => a.status === i).length,
   );
@@ -181,10 +191,33 @@ function Dashboard({ h, go, list, refresh, say }: Props & { list: boolean }) {
       </div>
       {u.role === "Admin" && (
         <AdminTools
-          {...{ region, status, refresh, say, query }}
+          {...{ setting, region, status, refresh, say, query }}
           version={h.reports.map((x) => x.id).join()}
         />
       )}
+      {u.role === "Admin" &&
+        (list ? (
+          <label>
+            Tatanan KTR
+            <select
+              value={setting}
+              onChange={(e) => pickSetting(+e.target.value)}
+            >
+              <option value={0}>Semua tatanan</option>
+              {settings.map((s, i) => (
+                <option key={s} value={i + 1}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <SettingsChart
+            reports={filtered}
+            selected={setting}
+            onSelect={pickSetting}
+          />
+        ))}
       {!list && (
         <>
           <div className="stats">
@@ -205,7 +238,9 @@ function Dashboard({ h, go, list, refresh, say }: Props & { list: boolean }) {
           </div>
           <div className="card chart">
             <div className="section">
-              <h3>Laporan per RT</h3>
+              <h3>
+                Laporan per RT {setting > 0 && " · " + settingName(setting)}
+              </h3>
               <div className="legend">
                 {states.map((s, i) => (
                   <span key={i}>
@@ -215,6 +250,18 @@ function Dashboard({ h, go, list, refresh, say }: Props & { list: boolean }) {
                 ))}
               </div>
             </div>
+            <p aria-live="polite">
+              {peak
+                ? "Laporan terbanyak di " +
+                  byArea
+                    .filter((a) => a.count === peak)
+                    .map((a) => rt(a.id))
+                    .join(", ") +
+                  " (" +
+                  peak +
+                  " laporan per RT)"
+                : "Belum ada laporan untuk pilihan ini."}
+            </p>
             <div style={{ height: 195 }}>
               <Bar
                 aria-label="Grafik laporan per RT"
@@ -234,6 +281,7 @@ function Dashboard({ h, go, list, refresh, say }: Props & { list: boolean }) {
                 }}
                 options={{
                   responsive: true,
+                  animation: false,
                   maintainAspectRatio: false,
                   plugins: { legend: { display: false } },
                   scales: {
@@ -329,6 +377,19 @@ function Submit({ h, go, refresh, say }: Props) {
           </select>
         </label>
       </div>
+      <label>
+        Tatanan KTR
+        <select required name="setting" defaultValue="">
+          <option disabled value="">
+            Pilih tatanan KTR
+          </option>
+          {settings.map((s, i) => (
+            <option key={s} value={i + 1}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </label>
       <label>
         Jenis pelanggaran
         <select required name="kind" defaultValue="">
@@ -430,6 +491,7 @@ function View({ id, h, go, refresh, say }: Props & { id: string }) {
               {pill(d.status)}
             </div>
             <h2>{kinds[d.kind]}</h2>
+            <p>Tatanan KTR · {settingName(d.setting)}</p>
             <p>
               {rt(d.rt)} · RW 05 · {date(d.created)}
             </p>
@@ -789,7 +851,7 @@ function App() {
                           {rt(a.rt)} RW 05
                         </b>
                         <p>
-                          {kinds[a.kind]} · {n.place}
+                          {settingName(a.setting)} · {kinds[a.kind]} · {n.place}
                         </p>
                         <p>
                           {date(n.created)} · {states[n.status]}
@@ -817,3 +879,50 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
+
+function SettingsChart({
+  reports,
+  selected,
+  onSelect,
+}: {
+  reports: Report[];
+  selected: number;
+  onSelect: (id: number) => void;
+}) {
+  const rows = settings
+    .map((label, i) => ({
+      id: i + 1,
+      label,
+      count: reports.filter((r) => r.setting === i + 1).length,
+    }))
+    .sort((a, b) => b.count - a.count);
+  return (
+    <section
+      className="card settingsChart"
+      aria-label="Grafik laporan per tatanan"
+    >
+      <div className="section">
+        <h3>Laporan per tatanan KTR</h3>
+        <button disabled={!selected} onClick={() => onSelect(0)}>
+          Reset
+        </button>
+      </div>
+      <p>Pilih tatanan untuk melihat sebaran laporan per RT.</p>
+      {rows.map(({ label, id, count }) => (
+        <button
+          key={id}
+          aria-pressed={id === selected}
+          onClick={() => onSelect(selected === id ? 0 : id)}
+        >
+          <span>{label}</span>
+          <strong>{count}</strong>
+          <span className="rail">
+            <span
+              style={{ width: (100 * count) / (rows[0].count || 1) + "%" }}
+            />
+          </span>
+        </button>
+      ))}
+    </section>
+  );
+}
