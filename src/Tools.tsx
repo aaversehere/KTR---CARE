@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Trash2, FileSpreadsheet, BookOpen, Undo2 } from "lucide-react";
-import { api, date, rt, settingName, kinds, states } from "./data";
+import { api, date, rt, settings, settingName, kinds, states } from "./data";
 type Actions = { say: (s: string) => void; refresh: () => Promise<void> };
 export function Welcome({
   close,
@@ -99,6 +99,7 @@ type Bin = {
 };
 export function AdminTools({
   setting,
+  onSetting,
   region,
   status,
   query,
@@ -107,6 +108,7 @@ export function AdminTools({
   say,
 }: Actions & {
   setting: number;
+  onSetting?: (id: number) => void;
   region: number;
   status: number;
   query: string;
@@ -206,6 +208,22 @@ export function AdminTools({
               />
             </label>
           </div>
+          {onSetting && (
+            <label>
+              Tatanan KTR
+              <select
+                value={setting}
+                onChange={(e) => onSetting(+e.target.value)}
+              >
+                <option value={0}>Semua tatanan</option>
+                {settings.map((s, i) => (
+                  <option key={s} value={i + 1}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>
             Jenis pelanggaran
             <select value={kind} onChange={(e) => K(+e.target.value)}>

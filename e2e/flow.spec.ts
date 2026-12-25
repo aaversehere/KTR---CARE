@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { strFromU8, unzipSync } from "fflate";
 import { quiz } from "../src/quiz";
 import { test, expect, type Page } from "@playwright/test";
 const btn = (p: Page, name: string) =>
@@ -65,6 +67,10 @@ test("Pendaftaran dan pelaporan antar sesi", async ({
   await expect(btn(admin, "Notifikasi 1")).toBeVisible({ timeout: 5000 });
   console.log("Notifikasi", Date.now() - start);
   await expect(admin.locator(".s0 strong")).toHaveText("1");
+  await expect(admin.locator(".settingsChart canvas")).toBeVisible();
+  const rtChartBox = await admin.locator(".card.chart").boundingBox();
+  const settingsChartBox = await admin.locator(".settingsChart").boundingBox();
+  expect(rtChartBox && settingsChartBox && settingsChartBox.y > rtChartBox.y).toBe(true);
   const category = admin.getByRole("button", { name: /^Tempat bermain anak/ });
   await category.click();
   await expect(category).toHaveAttribute("aria-pressed", "true");
@@ -116,6 +122,9 @@ test("Pendaftaran dan pelaporan antar sesi", async ({
     await btn(admin, label).click();
     await (await download).saveAs(".local/" + file + ".xlsx");
   }
+  const xlsx = unzipSync(readFileSync(".local/all.xlsx"));
+  expect(strFromU8(xlsx["xl/workbook.xml"])).toContain("Rekap per Tatanan");
+  expect(xlsx["xl/charts/chart2.xml"]).toBeDefined();
   await admin.close();
 });
 test("Edukasi dan kuis", async ({ page }) => {
@@ -161,7 +170,7 @@ test("Lima video bernarasi", async ({ page }) => {
           return e.duration;
         }),
       ),
-    ).toBe([38, 39, 35, 37, 44][i]);
+    ).toBe(10);
     expect(
       await v.evaluate((e: HTMLVideoElement) => e.paused && e.controls),
     ).toBe(true);
@@ -224,28 +233,28 @@ test("Ajakan berhenti setelah modul pertama", async ({ page }) => {
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("Video vertikal untuk HP", async ({ page }) => {
+test("Video 16:9 utuh di layar HP", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await register(page, "Penonton HP");
   await btn(page, "Edukasi").click();
   await btn(page, "Video").click();
   const v = page.locator("video").first();
   await expect
+    .poll(() => v.evaluate((video: HTMLVideoElement) => video.videoWidth))
+    .toBe(1024);
+  await expect
     .poll(() => v.evaluate((video: HTMLVideoElement) => video.videoHeight))
-    .toBe(1920);
-  await expect(v).toHaveAttribute("poster", "/video/portrait/1.png");
+    .toBe(576);
+  await expect(v).toHaveAttribute("poster", "/video/1.png");
   await expect(v.locator("track")).toHaveAttribute("default", "");
   await expect
     .poll(() => v.evaluate((video: HTMLVideoElement) => video.currentSrc))
-    .toContain("/portrait/1.mp4");
-  await v.evaluate((el: HTMLVideoElement) => {
-    el.currentTime = 4;
+    .toContain("/video/1.mp4");
+  await v.evaluate(async (el: HTMLVideoElement) => {
+    el.muted = true;
+    await el.play();
   });
-  await page.setViewportSize({ width: 844, height: 390 });
-  await expect
-    .poll(() => v.evaluate((el: HTMLVideoElement) => el.videoWidth))
-    .toBe(1920);
   await expect
     .poll(() => v.evaluate((el: HTMLVideoElement) => el.currentTime))
-    .toBeCloseTo(4, 0);
+    .toBeGreaterThan(0.2);
 });

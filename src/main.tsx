@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { motion } from "motion/react";
 import { Bar } from "react-chartjs-2";
+import type { Plugin } from "chart.js";
 import "chart.js/auto";
 import {
   House,
@@ -31,6 +32,7 @@ import {
   ChartColumn,
   Check,
   Info,
+  Lightbulb,
 } from "lucide-react";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
@@ -164,7 +166,7 @@ function Dashboard({ h, go, list, refresh, say }: Props & { list: boolean }) {
               : "Laporan saya"
             : "Statistik laporan"}
         </h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {!u.area && (
             <select
               aria-label="Filter RT"
@@ -187,19 +189,9 @@ function Dashboard({ h, go, list, refresh, say }: Props & { list: boolean }) {
               </option>
             ))}
           </select>
-        </div>
-      </div>
-      {u.role === "Admin" && (
-        <AdminTools
-          {...{ setting, region, status, refresh, say, query }}
-          version={h.reports.map((x) => x.id).join()}
-        />
-      )}
-      {u.role === "Admin" &&
-        (list ? (
-          <label>
-            Tatanan KTR
+          {u.role === "Admin" && (
             <select
+              aria-label="Filter tatanan"
               value={setting}
               onChange={(e) => pickSetting(+e.target.value)}
             >
@@ -210,14 +202,16 @@ function Dashboard({ h, go, list, refresh, say }: Props & { list: boolean }) {
                 </option>
               ))}
             </select>
-          </label>
-        ) : (
-          <SettingsChart
-            reports={filtered}
-            selected={setting}
-            onSelect={pickSetting}
-          />
-        ))}
+          )}
+        </div>
+      </div>
+      {u.role === "Admin" && (
+        <AdminTools
+          {...{ setting, region, status, refresh, say, query }}
+          onSetting={pickSetting}
+          version={h.reports.map((x) => x.id).join()}
+        />
+      )}
       {!list && (
         <>
           <div className="stats">
@@ -299,6 +293,13 @@ function Dashboard({ h, go, list, refresh, say }: Props & { list: boolean }) {
               />
             </div>
           </div>
+          {u.role === "Admin" && (
+            <SettingsChart
+              reports={filtered}
+              selected={setting}
+              onSelect={pickSetting}
+            />
+          )}
         </>
       )}
       <div className="card">
@@ -880,6 +881,219 @@ function App() {
 }
 createRoot(document.getElementById("root")!).render(<App />);
 
+const tatananMeta = [
+  {
+    color: "#10B981",
+    bg: "#DCFCE7",
+    fg: "#059669",
+    lines: ["Fasilitas", "Pelayanan", "Kesehatan"],
+  },
+  {
+    color: "#06C2C2",
+    bg: "#CFFAFE",
+    fg: "#0E7490",
+    lines: ["Tempat Proses", "Belajar Mengajar"],
+  },
+  {
+    color: "#FF9838",
+    bg: "#FFEDD5",
+    fg: "#C2410C",
+    lines: ["Tempat", "Bermain Anak"],
+  },
+  {
+    color: "#9B7CE8",
+    bg: "#EDE9FE",
+    fg: "#6D28D9",
+    lines: ["Tempat", "Ibadah"],
+  },
+  {
+    color: "#44AEFC",
+    bg: "#E0F2FE",
+    fg: "#0369A1",
+    lines: ["Transportasi", "Umum"],
+  },
+  {
+    color: "#14C8A6",
+    bg: "#CCFBF1",
+    fg: "#0F766E",
+    lines: ["Tempat", "Kerja"],
+  },
+  {
+    color: "#FF7BA9",
+    bg: "#FCE7F3",
+    fg: "#9D174D",
+    lines: ["Tempat", "Umum"],
+  },
+  {
+    color: "#FFD659",
+    bg: "#FEF3C7",
+    fg: "#B45309",
+    lines: ["Tempat Lain", "yang Ditetapkan"],
+  },
+];
+
+function drawTatananIcon(
+  ctx: CanvasRenderingContext2D,
+  idx: number,
+  cx: number,
+  cy: number,
+  fg: string,
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = fg;
+  ctx.strokeStyle = fg;
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (idx === 0) {
+    // Plus badge (health facility)
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-1.6, -4.5, 3.2, 9);
+    ctx.fillRect(-4.5, -1.6, 9, 3.2);
+  } else if (idx === 1) {
+    // Graduation cap (school)
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.lineTo(8.5, -1.5);
+    ctx.lineTo(0, 3);
+    ctx.lineTo(-8.5, -1.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-5, 1);
+    ctx.lineTo(-5, 5);
+    ctx.quadraticCurveTo(0, 7.5, 5, 5);
+    ctx.lineTo(5, 1);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(8, -1.5);
+    ctx.lineTo(8, 4.5);
+    ctx.stroke();
+  } else if (idx === 2) {
+    // Two smiling kids heads (playground)
+    for (const dx of [-4, 4]) {
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(dx, 0, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(dx - 1.4, -0.6, 0.7, 0, Math.PI * 2);
+      ctx.arc(dx + 1.4, -0.6, 0.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(dx, 0.8, 1.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    }
+  } else if (idx === 3) {
+    // Mosque dome (place of worship)
+    ctx.beginPath();
+    ctx.moveTo(-7, 6);
+    ctx.lineTo(-7, 1);
+    ctx.arc(0, 1, 5.5, Math.PI, 0, false);
+    ctx.lineTo(7, 1);
+    ctx.lineTo(7, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(-1, -7.5, 2, 3.5);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-1.8, 2.5, 3.6, 3.5);
+  } else if (idx === 4) {
+    // Bus (public transport)
+    ctx.beginPath();
+    ctx.roundRect(-6.5, -6, 13, 10.5, 2.2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-4.6, -4, 9.2, 4.2);
+    ctx.beginPath();
+    ctx.arc(-3.5, 2.2, 1.1, 0, Math.PI * 2);
+    ctx.arc(3.5, 2.2, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = fg;
+    ctx.fillRect(-5, 4.5, 2.5, 2.2);
+    ctx.fillRect(2.5, 4.5, 2.5, 2.2);
+  } else if (idx === 5) {
+    // Briefcase (workplace)
+    ctx.beginPath();
+    ctx.roundRect(-7, -3.5, 14, 9.5, 1.8);
+    ctx.fill();
+    ctx.strokeRect(-3, -6.5, 6, 3);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-1.6, 0.2, 3.2, 2);
+  } else if (idx === 6) {
+    // People group (public place)
+    for (const [dx, dy, r] of [
+      [-4.8, -1.5, 2.2],
+      [4.8, -1.5, 2.2],
+      [0, -3.2, 2.7],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(dx, dy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(-4.8, 5.2, 3.5, Math.PI, 0, false);
+    ctx.arc(4.8, 5.2, 3.5, Math.PI, 0, false);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 5.8, 4.5, Math.PI, 0, false);
+    ctx.fill();
+  } else {
+    // Star (other designated place)
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const rad = i % 2 === 0 ? 7.5 : 3.2;
+      const x = Math.cos(a) * rad;
+      const y = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+const tatananDecorations: Plugin<"bar"> = {
+  id: "tatananDecorations",
+  afterDatasetsDraw(chart) {
+    const { ctx, scales } = chart;
+    const meta = chart.getDatasetMeta(0);
+    const values = chart.data.datasets[0]?.data || [];
+    ctx.save();
+    ctx.font = '700 13px "Plus Jakarta Sans Variable", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillStyle = "#163346";
+    meta.data.forEach((bar, i) => {
+      const val = Number(values[i] ?? 0);
+      ctx.fillText(String(val), bar.x, bar.y - 6);
+    });
+    const xScale = scales.x;
+    if (xScale) {
+      tatananMeta.forEach((m, i) => {
+        const cx = xScale.getPixelForValue(i);
+        const cy = xScale.top + 22;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+        ctx.fillStyle = m.bg;
+        ctx.fill();
+        ctx.restore();
+        drawTatananIcon(ctx, i, cx, cy, m.fg);
+      });
+    }
+    ctx.restore();
+  },
+};
+
 function SettingsChart({
   reports,
   selected,
@@ -889,40 +1103,155 @@ function SettingsChart({
   selected: number;
   onSelect: (id: number) => void;
 }) {
-  const rows = settings
-    .map((label, i) => ({
-      id: i + 1,
-      label,
-      count: reports.filter((r) => r.setting === i + 1).length,
-    }))
-    .sort((a, b) => b.count - a.count);
+  const [period, setPeriod] = useState(0);
+  const cutoff = period > 0 ? Date.now() - period * 86400000 : 0;
+  const scoped = period > 0 ? reports.filter((r) => Date.parse(r.created) >= cutoff) : reports;
+  const rows = settings.map((label, i) => ({
+    id: i + 1,
+    label,
+    count: scoped.filter((r) => r.setting === i + 1).length,
+    ...tatananMeta[i],
+  }));
+  const total = rows.reduce((sum, r) => sum + r.count, 0);
+  const peak = Math.max(0, ...rows.map((r) => r.count));
+  const peakRows = peak ? rows.filter((r) => r.count === peak) : [];
   return (
     <section
       className="card settingsChart"
       aria-label="Grafik laporan per tatanan"
     >
-      <div className="section">
-        <h3>Laporan per tatanan KTR</h3>
-        <button disabled={!selected} onClick={() => onSelect(0)}>
-          Reset
-        </button>
-      </div>
-      <p>Pilih tatanan untuk melihat sebaran laporan per RT.</p>
-      {rows.map(({ label, id, count }) => (
-        <button
-          key={id}
-          aria-pressed={id === selected}
-          onClick={() => onSelect(selected === id ? 0 : id)}
-        >
-          <span>{label}</span>
-          <strong>{count}</strong>
-          <span className="rail">
-            <span
-              style={{ width: (100 * count) / (rows[0].count || 1) + "%" }}
-            />
+      <div className="settings-chart-head">
+        <div className="settings-title">
+          <span className="settings-badge" aria-hidden="true">
+            <ChartColumn />
           </span>
-        </button>
-      ))}
+          <h3>Laporan Berdasarkan Tatanan KTR</h3>
+        </div>
+        <div className="settings-controls">
+          <select
+            aria-label="Filter periode tatanan"
+            value={period}
+            onChange={(e) => setPeriod(+e.target.value)}
+          >
+            <option value={0}>Semua periode</option>
+            <option value={7}>7 Hari Terakhir</option>
+            <option value={30}>30 Hari Terakhir</option>
+          </select>
+          <button disabled={!selected} onClick={() => onSelect(0)}>
+            Reset
+          </button>
+        </div>
+      </div>
+      <div className="settings-chart-scroll">
+        <div style={{ minWidth: 660, height: 320 }}>
+          <Bar
+            aria-label="Grafik laporan berdasarkan tatanan KTR"
+            plugins={[tatananDecorations]}
+            data={{
+              labels: rows.map((r) => r.lines),
+              datasets: [
+                {
+                  label: "Jumlah Laporan",
+                  data: rows.map((r) => r.count),
+                  backgroundColor: rows.map((r) =>
+                    !selected || selected === r.id ? r.color : r.color + "55",
+                  ),
+                  borderRadius: { topLeft: 8, topRight: 8 },
+                  borderSkipped: "bottom",
+                  maxBarThickness: 56,
+                },
+              ],
+            }}
+            options={{
+              responsive: true,
+              animation: false,
+              maintainAspectRatio: false,
+              layout: { padding: { top: 24, bottom: 4 } },
+              onClick: (_event, elements) => {
+                if (!elements.length) return;
+                const id = elements[0].index + 1;
+                onSelect(selected === id ? 0 : id);
+              },
+              onHover: (event, elements) => {
+                const target = event.native?.target as HTMLElement | null;
+                if (target) target.style.cursor = elements.length ? "pointer" : "default";
+              },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    title: (items) => {
+                      const idx = items[0]?.dataIndex ?? 0;
+                      return settings[idx] || "";
+                    },
+                    label: (item) => " " + item.formattedValue + " laporan",
+                  },
+                },
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: {
+                    padding: 42,
+                    color: "#163346",
+                    font: { size: 11, weight: 600 },
+                  },
+                },
+                y: {
+                  beginAtZero: true,
+                  suggestedMax: Math.max(4, peak + 2),
+                  ticks: { precision: 0, color: "#163346" },
+                  title: {
+                    display: true,
+                    text: "Jumlah Laporan",
+                    color: "#163346",
+                    font: { weight: 700, size: 12 },
+                  },
+                  border: { display: false },
+                  grid: { color: "#eaf0f2" },
+                },
+              },
+            }}
+          />
+        </div>
+      </div>
+      <div className="settings-chips" role="group" aria-label="Filter tatanan KTR">
+        {rows.map(({ label, id, count, color }) => (
+          <button
+            key={id}
+            aria-pressed={id === selected}
+            onClick={() => onSelect(selected === id ? 0 : id)}
+          >
+            <i style={{ background: color }} aria-hidden="true" />
+            <span>{label}</span>
+            <strong>{count}</strong>
+          </button>
+        ))}
+      </div>
+      <div className="settings-summary">
+        <div className="settings-summary-item">
+          <span className="summary-icon" aria-hidden="true">
+            <ClipboardList />
+          </span>
+          <div>
+            <span>Total Laporan</span>
+            <strong>{total} Laporan</strong>
+          </div>
+        </div>
+        <div className="settings-summary-item highlight">
+          <span className="summary-icon bulb" aria-hidden="true">
+            <Lightbulb />
+          </span>
+          <div>
+            <span>Tatanan dengan laporan terbanyak:</span>
+            <strong>
+              {peak
+                ? peakRows.map((r) => r.label).join(", ") + " (" + peak + " laporan)"
+                : "Belum ada laporan"}
+            </strong>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

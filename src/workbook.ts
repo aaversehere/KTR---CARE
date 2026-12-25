@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from "fflate";
-import { settingName, kinds, states, rt, rts, date } from "./data";
+import { settings, settingName, kinds, states, rt, rts, date } from "./data";
 type Entry = {
   code: string;
   created: string;
@@ -15,11 +15,27 @@ const esc = (x: string) =>
     .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
 const ns = "http://schemas.openxmlformats.org/",
   main = ns + "spreadsheetml/2006/main",
   rel = ns + "officeDocument/2006/relationships",
   draw = ns + "drawingml/2006/";
+const settingColors = [
+  "10B981",
+  "06C2C2",
+  "FF9838",
+  "9B7CE8",
+  "44AEFC",
+  "14C8A6",
+  "FF7BA9",
+  "FFD659",
+];
+const chartTitle = (text: string) =>
+  "<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr/></a:pPr><a:r><a:rPr lang=\"id-ID\" sz=\"1300\" b=\"1\"/><a:t>" +
+  esc(text) +
+  "</a:t></a:r></a:p></c:rich></c:tx><c:overlay val=\"0\"/></c:title>";
 export function workbook(rows: Entry[]) {
   const files: Record<string, Uint8Array> = {};
   const xml = (file: string, body: string) => {
@@ -67,18 +83,40 @@ export function workbook(rows: Entry[]) {
     const items = rows.filter((r) => r.rt === n);
     return [rt(n), ...count(items), items.length];
   });
+  const bySetting = settings.map((label, i) => {
+    const items = rows.filter((r) => r.setting === i + 1);
+    return [label, ...count(items), items.length];
+  });
+  const uncategorized = rows.filter((r) => !(r.setting >= 1 && r.setting <= 8));
+  const settingRows = uncategorized.length
+    ? [...bySetting, ["Belum dikategorikan", ...count(uncategorized), uncategorized.length]]
+    : bySetting;
+  const peakSettingCount = Math.max(0, ...settingRows.map((r) => r[4] as number));
+  const peakSetting = peakSettingCount
+    ? settingRows
+        .filter((r) => r[4] === peakSettingCount)
+        .map((r) => r[0])
+        .join(", ") +
+      " (" +
+      peakSettingCount +
+      " laporan)"
+    : "Belum ada laporan";
   const names = [
     "Ringkasan",
     "Data laporan",
     "Rekap per RT",
+    "Rekap per Tatanan",
     "Tindak lanjut",
     "Grafik",
   ];
+  const grafikSheetIdx = names.indexOf("Grafik");
   const data = [
     [
       ["RW 05 · Status", "Jumlah"],
       ...states.map((s, i) => [s, count(rows)[i]]),
       ["Total laporan", rows.length],
+      ["", ""],
+      ["Tatanan terbanyak", peakSetting],
     ],
     [
       [
@@ -107,25 +145,35 @@ export function workbook(rows: Entry[]) {
         ),
     ],
     [["Wilayah", ...states, "Total"], ...byRT],
+    [["Tatanan KTR", ...states, "Total"], ...settingRows],
     [
-      ["Nomor laporan", "RT", "Tanggal (WIB)", "Status", "Catatan petugas"],
+      [
+        "Nomor laporan",
+        "RT",
+        "Tatanan KTR",
+        "Tanggal (WIB)",
+        "Status",
+        "Catatan petugas",
+      ],
       ...rows.flatMap((r) =>
         (r.history || []).map((h) => [
           r.code,
           rt(r.rt),
+          settingName(r.setting),
           date(h.created),
           states[h.status],
           h.note,
         ]),
       ),
     ],
-    [["Jumlah laporan per RT dan status · RW 05"]],
+    [["Grafik Laporan KTR · RW 05"]],
   ];
   const widths = [
-    [32, 18],
+    [32, 34],
     [26, 28, 12, 38, 36, 56, 18, 28],
     [18, 18, 18, 18, 15],
-    [26, 12, 28, 18, 80],
+    [38, 16, 16, 16, 15],
+    [26, 12, 34, 28, 18, 80],
     [95],
   ];
   links("_rels/.rels", [["officeDocument", "xl/workbook.xml"]]);
@@ -207,6 +255,8 @@ export function workbook(rows: Entry[]) {
           "</row>",
       )
       .join("");
+    const hasAutoFilter =
+      names[i] === "Data laporan" || names[i] === "Tindak lanjut";
     part(
       "xl/worksheets/sheet" + (i + 1) + ".xml",
       "spreadsheetml.worksheet",
@@ -219,9 +269,9 @@ export function workbook(rows: Entry[]) {
         "</cols><sheetData>" +
         cells +
         "</sheetData>" +
-        (i === 4
+        (i === grafikSheetIdx
           ? '<drawing r:id="rId1"/>'
-          : i === 1 || i === 3
+          : hasAutoFilter
             ? '<autoFilter ref="A1:' +
               col(table[0].length - 1) +
               table.length +
@@ -230,11 +280,12 @@ export function workbook(rows: Entry[]) {
         "</worksheet>",
     );
   });
-  links("xl/worksheets/_rels/sheet5.xml.rels", [
+  links("xl/worksheets/_rels/sheet" + (grafikSheetIdx + 1) + ".xml.rels", [
     ["drawing", "../drawings/drawing1.xml"],
   ]);
   links("xl/drawings/_rels/drawing1.xml.rels", [
     ["chart", "../charts/chart1.xml"],
+    ["chart", "../charts/chart2.xml"],
   ]);
   part(
     "xl/drawings/drawing1.xml",
@@ -243,29 +294,52 @@ export function workbook(rows: Entry[]) {
       draw +
       'spreadsheetDrawing" xmlns:a="' +
       draw +
-      'main"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="7200000" cy="4000000"/><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Laporan RW 05"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="' +
+      'main">' +
+      '<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="7800000" cy="4000000"/><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Laporan per RT"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="' +
       draw +
       'chart"><c:chart xmlns:c="' +
       draw +
       'chart" xmlns:r="' +
       rel +
-      '" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>',
+      '" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor>' +
+      '<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>24</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="7800000" cy="4400000"/><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="3" name="Laporan Berdasarkan Tatanan KTR"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="' +
+      draw +
+      'chart"><c:chart xmlns:c="' +
+      draw +
+      'chart" xmlns:r="' +
+      rel +
+      '" r:id="rId2"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor>' +
+      "</xdr:wsDr>",
   );
-  function ref(j: number) {
+  function ref(sheetName: string, tableRows: Array<Array<string | number>>, j: number) {
     const type = j ? "num" : "str",
-      c = col(j);
+      c = col(j),
+      lastRow = tableRows.length + 1;
     return (
       "<c:" +
       type +
-      "Ref><c:f>&apos;Rekap per RT&apos;!$" +
+      "Ref><c:f>&apos;" +
+      esc(sheetName) +
+      "&apos;!$" +
       c +
       "$2:$" +
       c +
-      "$8</c:f><c:" +
+      "$" +
+      lastRow +
+      "</c:f><c:" +
       type +
-      'Cache><c:ptCount val="7"/>' +
-      byRT
-        .map((r, k) => '<c:pt idx="' + k + '"><c:v>' + r[j] + "</c:v></c:pt>")
+      'Cache><c:ptCount val="' +
+      tableRows.length +
+      '"/>' +
+      tableRows
+        .map(
+          (r, k) =>
+            '<c:pt idx="' +
+            k +
+            '"><c:v>' +
+            (typeof r[j] === "number" ? r[j] : esc(String(r[j]))) +
+            "</c:v></c:pt>",
+        )
         .join("") +
       "</c:" +
       type +
@@ -274,7 +348,7 @@ export function workbook(rows: Entry[]) {
       "Ref>"
     );
   }
-  const series = states
+  const rtSeries = states
     .map(
       (s, i) =>
         '<c:ser><c:idx val="' +
@@ -282,13 +356,13 @@ export function workbook(rows: Entry[]) {
         '"/><c:order val="' +
         i +
         '"/><c:tx><c:v>' +
-        s +
+        esc(s) +
         '</c:v></c:tx><c:spPr><a:solidFill><a:srgbClr val="' +
         ["F59E0B", "078DDA", "4FAE48"][i] +
         '"/></a:solidFill></c:spPr><c:cat>' +
-        ref(0) +
+        ref("Rekap per RT", byRT, 0) +
         "</c:cat><c:val>" +
-        ref(i + 1) +
+        ref("Rekap per RT", byRT, i + 1) +
         "</c:val></c:ser>",
     )
     .join("");
@@ -299,9 +373,49 @@ export function workbook(rows: Entry[]) {
       draw +
       'chart" xmlns:a="' +
       draw +
-      'main"><c:chart><c:plotArea><c:layout/><c:barChart><c:barDir val="col"/><c:grouping val="clustered"/>' +
-      series +
-      '<c:axId val="1"/><c:axId val="2"/></c:barChart><c:catAx><c:axId val="1"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:axPos val="b"/><c:crossAx val="2"/></c:catAx><c:valAx><c:axId val="2"/><c:scaling><c:min val="0"/></c:scaling><c:axPos val="l"/><c:majorGridlines/><c:crossAx val="1"/></c:valAx></c:plotArea><c:legend><c:legendPos val="b"/></c:legend></c:chart></c:chartSpace>',
+      'main"><c:chart>' +
+      chartTitle("Jumlah Laporan per RT dan Status") +
+      '<c:autoTitleDeleted val="0"/><c:plotArea><c:layout/><c:barChart><c:barDir val="col"/><c:grouping val="clustered"/>' +
+      rtSeries +
+      '<c:axId val="1"/><c:axId val="2"/></c:barChart>' +
+      '<c:catAx><c:axId val="1"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:tickLblPos val="nextTo"/><c:crossAx val="2"/></c:catAx>' +
+      '<c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/><c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines/><c:tickLblPos val="nextTo"/><c:crossAx val="1"/></c:valAx>' +
+      '</c:plotArea><c:legend><c:legendPos val="b"/></c:legend></c:chart></c:chartSpace>',
+  );
+  const dPts = bySetting
+    .map(
+      (_, i) =>
+        '<c:dPt><c:idx val="' +
+        i +
+        '"/><c:bubble3D val="0"/><c:spPr><a:solidFill><a:srgbClr val="' +
+        settingColors[i] +
+        '"/></a:solidFill></c:spPr></c:dPt>',
+    )
+    .join("");
+  part(
+    "xl/charts/chart2.xml",
+    "drawingml.chart",
+    '<c:chartSpace xmlns:c="' +
+      draw +
+      'chart" xmlns:a="' +
+      draw +
+      'main"><c:chart>' +
+      chartTitle("Laporan Berdasarkan Tatanan KTR") +
+      '<c:autoTitleDeleted val="0"/><c:plotArea><c:layout/><c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="1"/>' +
+      '<c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>Jumlah Laporan</c:v></c:tx>' +
+      dPts +
+      '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>' +
+      '<c:cat>' +
+      ref("Rekap per Tatanan", bySetting, 0) +
+      '</c:cat><c:val>' +
+      ref("Rekap per Tatanan", bySetting, 4) +
+      '</c:val></c:ser>' +
+      '<c:axId val="1"/><c:axId val="2"/></c:barChart>' +
+      '<c:catAx><c:axId val="1"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:tickLblPos val="nextTo"/><c:crossAx val="2"/></c:catAx>' +
+      '<c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/><c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines/>' +
+      chartTitle("Jumlah Laporan") +
+      '<c:tickLblPos val="nextTo"/><c:crossAx val="1"/></c:valAx>' +
+      '</c:plotArea></c:chart></c:chartSpace>',
   );
   xml(
     "[Content_Types].xml",

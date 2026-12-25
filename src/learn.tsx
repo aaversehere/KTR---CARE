@@ -109,9 +109,9 @@ const modules = [
 const videos = [
   "Mengenal Kawasan Tanpa Rokok",
   "Bahaya Rokok dan Vape",
-  "Bahaya Perokok Pasif",
+  "Kenali KTR RW 05 dan Bahaya Asap di Rumah",
   "Bersama Mewujudkan RW 05 Bebas Asap Rokok",
-  "Cara Menggunakan KTR Care dan Melaporkan Pelanggaran",
+  "Menolak Rokok, Saling Menghormati, dan Lapor via KTR Care",
 ];
 export function Learn({
   first,
