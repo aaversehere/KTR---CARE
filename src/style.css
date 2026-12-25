@@ -1168,3 +1168,163 @@ button.danger {
   color: white;
   font-family: Arial, sans-serif;
 }
+
+.quiz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #cce3f0;
+  background: #f0f8fc;
+  color: #064b7c;
+  font-size: 12px;
+  font-weight: 700;
+}
+.sound-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+.sound-toggle[aria-pressed="false"] {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
+}
+.quiz-react {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+}
+.quiz-react.is-correct {
+  background: #e6fbf1;
+  border-color: #86efac;
+  color: #065f46;
+}
+.quiz-react.is-wrong {
+  background: #fff1f2;
+  border-color: #fda4af;
+  color: #9f1239;
+}
+.react-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+}
+.react-emoji {
+  font-size: 26px;
+  line-height: 1;
+  display: inline-block;
+}
+.react-emoji.clap {
+  animation: clapBounce 0.55s ease-in-out 2;
+}
+.react-emoji.buzz {
+  animation: quizShake 0.45s ease-in-out;
+}
+.react-sparks {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  font-size: 14px;
+  animation: sparkPop 0.7s ease-out both;
+}
+.react-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.react-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.react-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffe4e6;
+  color: #be123c;
+  letter-spacing: 0.02em;
+}
+.quiz-react p {
+  margin: 0;
+  color: inherit;
+  font-size: 13px;
+}
+.choice.wrong {
+  animation: quizShake 0.36s ease-in-out;
+}
+@keyframes clapBounce {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.22) rotate(-14deg);
+  }
+  55% {
+    transform: scale(1.08) rotate(12deg);
+  }
+  80% {
+    transform: scale(1.18) rotate(-8deg);
+  }
+}
+@keyframes quizShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+@keyframes sparkPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) translateY(6px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.2) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-emoji.clap,
+  .react-emoji.buzz,
+  .react-sparks,
+  .choice.wrong {
+    animation: none;
+  }
+}

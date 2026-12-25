@@ -1,5 +1,7 @@
 import { draw, reaction } from "./quiz";
+import { playClap, playWrong, stopQuizSound } from "./sound";
 import { useState, useEffect, useRef } from "react";
+import { motion } from "motion/react";
 import {
   BookOpen,
   CheckCircle2,
@@ -7,6 +9,8 @@ import {
   RotateCcw,
   ChevronRight,
   ArrowLeft,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { api, type Home } from "./data";
 const sources = [
@@ -129,9 +133,18 @@ export function Learn({
     [n, N] = useState(0),
     [answer, A] = useState(-1),
     [score, S] = useState(0),
-    [busy, B] = useState(false);
+    [busy, B] = useState(false),
+    [soundOn, setSoundOn] = useState(true);
   const [round, setRound] = useState(() => draw(h.lastQuiz));
   const q = round.questions[n];
+  useEffect(() => () => stopQuizSound(), []);
+  function choose(i: number) {
+    if (answer >= 0 || !q) return;
+    A(i);
+    if (!soundOn) return;
+    if (i === q[2]) playClap();
+    else playWrong();
+  }
   async function save(action: string, data: object) {
     B(true);
     try {
@@ -152,6 +165,7 @@ export function Learn({
           key={i}
           className={tab === i ? "chosen" : ""}
           onClick={() => {
+            stopQuizSound();
             T(i);
             L(-1);
           }}
@@ -252,7 +266,24 @@ export function Learn({
         <section className="card narrow">
           {q ? (
             <>
-              <small>SOAL {n + 1} DARI 10</small>
+              <div className="quiz-head">
+                <small>SOAL {n + 1} DARI 10</small>
+                <button
+                  type="button"
+                  className="sound-toggle"
+                  aria-pressed={soundOn}
+                  aria-label={
+                    soundOn ? "Matikan suara kuis" : "Aktifkan suara kuis"
+                  }
+                  onClick={() => {
+                    if (soundOn) stopQuizSound();
+                    setSoundOn(!soundOn);
+                  }}
+                >
+                  {soundOn ? <Volume2 /> : <VolumeX />}
+                  {soundOn ? "Suara aktif" : "Suara bisu"}
+                </button>
+              </div>
               <progress value={n + 1} max={10} />
               <h2>{q[0]}</h2>
               {q[1].map((s, i) => (
@@ -269,20 +300,49 @@ export function Learn({
                           : "")
                   }
                   disabled={answer >= 0}
-                  onClick={() => A(i)}
+                  onClick={() => choose(i)}
                 >
                   {s}
                 </button>
               ))}
               {answer >= 0 && (
                 <>
-                  <p>
-                    <b>{answer === q[2] ? "Tepat!" : "Belum tepat."}</b> {q[3]}
-                  </p>
+                  <motion.div
+                    key={n + "-" + answer}
+                    role="status"
+                    className={
+                      "quiz-react " +
+                      (answer === q[2] ? "is-correct" : "is-wrong")
+                    }
+                    initial={{ opacity: 0, scale: 0.94, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ duration: 0.22 }}
+                  >
+                    {answer === q[2] ? (
+                      <div className="react-badge" aria-hidden="true">
+                        <span className="react-emoji clap">👏</span>
+                        <span className="react-sparks">✨</span>
+                      </div>
+                    ) : (
+                      <div className="react-badge" aria-hidden="true">
+                        <span className="react-emoji buzz">🔔</span>
+                      </div>
+                    )}
+                    <div className="react-body">
+                      <div className="react-title">
+                        <b>{answer === q[2] ? "Tepat!" : "Belum tepat."}</b>
+                        {answer !== q[2] && (
+                          <span className="react-tag">Tet-toot!</span>
+                        )}
+                      </div>
+                      <p>{q[3]}</p>
+                    </div>
+                  </motion.div>
                   <button
                     className="primary"
                     disabled={busy}
                     onClick={async () => {
+                      stopQuizSound();
                       const next = score + (answer === q[2] ? 10 : 0);
                       if (
                         n === 9 &&
@@ -296,6 +356,7 @@ export function Learn({
                       S(next);
                       N(n + 1);
                       A(-1);
+                      if (n === 9 && soundOn && next >= 70) playClap();
                     }}
                   >
                     {n === 9 ? "Lihat hasil" : "Soal berikutnya"}
@@ -313,6 +374,7 @@ export function Learn({
               <button
                 className="primary"
                 onClick={() => {
+                  stopQuizSound();
                   setRound(draw(round.ids));
                   S(0);
                   N(0);

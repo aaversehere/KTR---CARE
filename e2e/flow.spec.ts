@@ -136,19 +136,34 @@ test("Edukasi dan kuis", async ({ page }) => {
     await btn(page, "Semua modul").click();
   }
   await btn(page, "Kuis").click();
+  const soundToggle = page.locator(".sound-toggle");
+  await expect(soundToggle).toBeVisible();
+  await expect(soundToggle).toHaveAttribute("aria-pressed", "true");
+  await soundToggle.click();
+  await expect(soundToggle).toHaveAttribute("aria-pressed", "false");
+  await soundToggle.click();
+  await expect(soundToggle).toHaveAttribute("aria-pressed", "true");
   const first = new Set();
   for (let n = 0; n < 10; n++) {
     const prompt = await page.locator(".narrow h2").innerText();
     first.add(prompt);
     const question = quiz.find((q) => q[0] === prompt)!;
     await btn(page, question[1][question[2]]).click();
+    await expect(page.locator(".quiz-react.is-correct")).toBeVisible();
     await expect(page.getByText("Tepat!", { exact: true })).toBeVisible();
     await page.locator(".narrow .primary").click();
   }
   await expect(page.getByText("Nilai Anda 100/100")).toBeVisible();
   await expect(page.getByText(/Duta KTR/)).toBeVisible();
   await btn(page, "Ulangi kuis").click();
-  expect(first.has(await page.locator(".narrow h2").innerText())).toBe(false);
+  const nextPrompt = await page.locator(".narrow h2").innerText();
+  expect(first.has(nextPrompt)).toBe(false);
+  const nextQuestion = quiz.find((q) => q[0] === nextPrompt)!;
+  const wrongIdx = (nextQuestion[2] + 1) % nextQuestion[1].length;
+  await btn(page, nextQuestion[1][wrongIdx]).click();
+  await expect(page.locator(".quiz-react.is-wrong")).toBeVisible();
+  await expect(page.getByText("Belum tepat.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Tet-toot!", { exact: true })).toBeVisible();
 });
 test("Lima video bernarasi", async ({ page }) => {
   await register(page, "penonton");
