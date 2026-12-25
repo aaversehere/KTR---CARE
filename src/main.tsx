@@ -189,7 +189,7 @@ function Dashboard({ h, go, list, refresh, say }: Props & { list: boolean }) {
               </option>
             ))}
           </select>
-          {u.role === "Admin" && (
+          {staff && (
             <select
               aria-label="Filter tatanan"
               value={setting}
@@ -293,7 +293,7 @@ function Dashboard({ h, go, list, refresh, say }: Props & { list: boolean }) {
               />
             </div>
           </div>
-          {u.role === "Admin" && (
+          {staff && (
             <SettingsChart
               reports={filtered}
               selected={setting}

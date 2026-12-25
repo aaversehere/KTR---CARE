@@ -258,3 +258,27 @@ test("Video 16:9 utuh di layar HP", async ({ page }) => {
     .poll(() => v.evaluate((el: HTMLVideoElement) => el.currentTime))
     .toBeGreaterThan(0.2);
 });
+
+test("Panel Puskesmas menampilkan grafik 8 tatanan di bawah Laporan per RT", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1380, height: 900 });
+  await page.goto("/");
+  await btn(page, "Petugas").click();
+  await page.locator("[name=role]").selectOption("Puskesmas");
+  await page.locator("[name=activation]").fill(process.env.TEST_INVITE!);
+  await page.locator("[name=name]").fill("Perawat Puskesmas");
+  await page.locator("[name=password]").fill(password);
+  await page.locator("[name=confirm]").fill(password);
+  await btn(page, "Buat akun").click();
+  await expect(page.getByText(/Akun berhasil dibuat/)).toBeVisible();
+  await page.locator("[name=name]").fill("Perawat Puskesmas");
+  await page.locator("[name=password]").fill(password);
+  await btn(page, "Masuk ke KTR Care").click();
+  await expect(btn(page, "Beranda")).toBeVisible();
+  await expect(page.getByLabel("Filter tatanan", { exact: true })).toBeVisible();
+  await expect(page.locator(".settingsChart canvas")).toBeVisible();
+  const rtChartBox = await page.locator(".card.chart").boundingBox();
+  const settingsChartBox = await page.locator(".settingsChart").boundingBox();
+  expect(rtChartBox && settingsChartBox && settingsChartBox.y > rtChartBox.y).toBe(true);
+});
