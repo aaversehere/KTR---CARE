@@ -223,6 +223,9 @@ textarea {
 .pass {
   position: relative;
 }
+.pass input {
+  padding-right: 44px;
+}
 .pass button {
   position: absolute;
   right: 15px;

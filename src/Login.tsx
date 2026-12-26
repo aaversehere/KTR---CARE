@@ -11,6 +11,7 @@ export function Login({ start }: { start: (h: Home) => void }) {
     [signup, S] = useState(true),
     [staff, A] = useState(false),
     [show, E] = useState(false),
+    [showKey, setShowKey] = useState(false),
     [busy, B] = useState(false),
     [error, F] = useState(""),
     [message, M] = useState("");
@@ -20,6 +21,7 @@ export function Login({ start }: { start: (h: Home) => void }) {
     F("");
     M("");
     E(false);
+    setShowKey(false);
   }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -119,6 +121,7 @@ export function Login({ start }: { start: (h: Home) => void }) {
                     onClick={() => {
                       A(!!i);
                       F("");
+                      setShowKey(false);
                     }}
                   >
                     {i ? <ShieldCheck /> : <UserRound />}
@@ -164,13 +167,26 @@ export function Login({ start }: { start: (h: Home) => void }) {
               {staff && (
                 <label>
                   Kunci aktivasi petugas
-                  <input
-                    type="password"
-                    name="activation"
-                    minLength={16}
-                    required
-                    autoComplete="off"
-                  />
+                  <div className="pass">
+                    <input
+                      type={showKey ? "text" : "password"}
+                      name="activation"
+                      minLength={16}
+                      required
+                      autoComplete="off"
+                    />
+                    <button
+                      type="button"
+                      aria-label={
+                        showKey
+                          ? "Sembunyikan kunci aktivasi"
+                          : "Tampilkan kunci aktivasi"
+                      }
+                      onClick={() => setShowKey(!showKey)}
+                    >
+                      {showKey ? <EyeOff /> : <Eye />}
+                    </button>
+                  </div>
                 </label>
               )}
             </>

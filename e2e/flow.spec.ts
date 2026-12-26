@@ -282,6 +282,20 @@ test("Panel Puskesmas menampilkan grafik 8 tatanan di bawah Laporan per RT", asy
   await btn(page, "Petugas").click();
   await page.locator("[name=role]").selectOption("Puskesmas");
   await page.locator("[name=activation]").fill(process.env.TEST_INVITE!);
+  await expect(page.locator("[name=activation]")).toHaveAttribute(
+    "type",
+    "password",
+  );
+  await page.getByLabel("Tampilkan kunci aktivasi").click();
+  await expect(page.locator("[name=activation]")).toHaveAttribute(
+    "type",
+    "text",
+  );
+  await page.getByLabel("Sembunyikan kunci aktivasi").click();
+  await expect(page.locator("[name=activation]")).toHaveAttribute(
+    "type",
+    "password",
+  );
   await page.locator("[name=name]").fill("Perawat Puskesmas");
   await page.locator("[name=password]").fill(password);
   await page.locator("[name=confirm]").fill(password);
